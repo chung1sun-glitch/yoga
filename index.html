@@ -580,6 +580,8 @@ const TH=[
  {k:'아침 활력',v:['수리야 나마스카라 A 3분 – 수리야 나마스카라 B 3분 – 타다아사나 1분','수리야 나마스카라 A 2분 – 웃카타아사나 45초 – 비라바드라아사나 1 좌우 45초 – 수리야 나마스카라 B 2분 – 타다아사나 45초']},
  {k:'저녁 이완',v:['발라아사나 1분 – 파스치모타나아사나 2분 – 받다 코나아사나 1분 – 자타라 파리바르타나아사나 좌우 45초 – 파반묵타아사나 1분 30초','단다아사나 30초 – 자누 시르사아사나 좌우 1분 – 우파비스타 코나아사나 1분 30초 – 숩다 단다아사나 30초 – 아난다 발라아사나 1분 – 파반묵타아사나 1분 30초']}];
 TH[0].v=TH[0].lv.flat();
+const TNAME={'회복·이완':'누운 회복 자세','아침 활력':'태양 경배','저녁 이완':'앉은·누운 자세','고관절':'고관절 열기'},tn=k=>TNAME[k]||k;
+const TMOOD={'후굴':'활력','균형·코어':'활력','역자세':'활력','아침 활력':'활력','측굴':'차분','전굴':'차분','비틀기':'차분','고관절':'차분','회복·이완':'회복','저녁 이완':'회복'};
 const SLOTS=[['c','센터링'],['w','준비'],['s','선 자세'],['t',null],['x','정리'],['e','마무리']];
 const MINS={20:[2,3,5,5,2,3],30:[3,5,7,7,3,5],45:[4,8,10,11,4,8]};
 const unitSec=items=>items.reduce((a,x)=>a+(x.sec||0)*(x.lr?2:1),0);
@@ -602,8 +604,8 @@ function daySeqs(day,L){const n=Math.floor(Date.parse(day)/864e5),r=rng(n*7+3),w
   // the course first, then the three themes rested longest (a little shuffle per day so ties differ)
   const rest=TH.slice(1).map(t=>({t,s:Math.min(lastTh(t.k),14)+r()*3})).sort((a,b)=>b.s-a.s).slice(0,3).map(o=>o.t);
   return [TH[0],...rest].map((t,j)=>{const r2=rng(n*31+j*7+L),it=[],vk=[];
-    SLOTS.forEach(([s,h],i)=>{const p=pick(pool(s,t),r2);vk.push(p.key);it.push({h:`${h||t.k} · ${MINS[L][i]}분`,min:MINS[L][i]},...fit(p.items.map(x=>({n:x.n,sec:x.sec||0,lr:x.lr||0,cue:''})),MINS[L][i]*60))});
-    const md=day.slice(5).replace('-','/').replace(/^0/,''),lab=j?t.k:`후굴 과정 ${wk}주차`;
+    SLOTS.forEach(([s,h],i)=>{const p=pick(pool(s,t),r2);vk.push(p.key);it.push({h:`${h||tn(t.k)} · ${MINS[L][i]}분`,min:MINS[L][i]},...fit(p.items.map(x=>({n:x.n,sec:x.sec||0,lr:x.lr||0,cue:''})),MINS[L][i]*60))});
+    const md=day.slice(5).replace('-','/').replace(/^0/,''),lab=j?tn(t.k):`후굴 과정 ${wk}주차`;
     return {id:`d${day}-${L}-${t.k}`,name:`${md} 오늘의 수련 · ${lab} ${L}분`,target:L,kind:'self',items:dipItems(it),th:t.k,vk,lab,course:!j}})}
 let tday=dkey(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));
 const WKL=['세투 반다','다누라','우스트라','바퀴 준비'];
@@ -615,13 +617,13 @@ function renderToday(){if(st.set.mode!=='self'){$('today').innerHTML='';return}
   const L=st.set.tlen,Q=daySeqs(tday,L),[y,m,d]=tday.split('-'),wd='일월화수목금토'[new Date(+y,m-1,+d).getDay()],c=Q[0],r=Q[1],wk=Math.min(4,Math.ceil(+d/7));
   $('today').innerHTML=`<div class="th-date"><button data-td="-1" aria-label="전날">‹</button>${+m}월 ${+d}일 ${wd}요일<button data-td="1" aria-label="다음날">›</button></div>
   <div class="th-h">오늘은 기분이 어떠세요?<span>${HEADL[r.th]||''}</span></div>
-  <div class="card course"><div class="lb"><b>오늘의 제안</b><span>${r.items.filter(x=>!x.h).length}동작 · ${L}분</span></div>
+  <div class="card course"><div class="lb"><b>오늘의 제안 · ${TMOOD[r.th]}</b><span>${r.items.filter(x=>!x.h).length}동작 · ${L}분</span></div>
    <button class="rt" data-prev="${r.id}"><h2>${esc(r.lab)}</h2><span class="sub">${TDESC[r.th]||blkLine(r)}</span></button>
    <div class="go"><button class="start" data-prev="${r.id}">▶&nbsp; 살펴보고 시작</button><div class="len" role="group" aria-label="길이">${[20,30,45].map(n=>`<button data-tl="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div></div></div>
   <button class="card cont" data-prev="${c.id}"><div class="lb"><b>이어서 · 이달의 과정</b><span>${c.th} ${wk}주차 ›</span></div>
    <h3>${c.th==='후굴'?COURSE_T[wk-1]:esc(c.lab)}</h3>
    <div class="wk" role="img" aria-label="${c.th} 과정 4주 중 ${wk}주차">${WKL.map((t,i)=>`<div class="${i===wk-1?'on':''}"><i></i>${t}</div>`).join('')}</div></button>
-  <div class="card others"><p>다른 후보</p>${Q.slice(2).map(q=>`<button class="orow" data-prev="${q.id}"><b>${esc(q.lab)}</b><small>${L}분 ›</small></button>`).join('')}</div>
+  <div class="card others"><p>다른 후보</p>${Q.slice(2).map(q=>`<button class="orow" data-prev="${q.id}"><b>${esc(q.lab)}</b><small>${TMOOD[q.th]} · ${L}분 ›</small></button>`).join('')}</div>
   <h2 style="font-size:15px;color:var(--mute);margin:18px 0 6px">내 개인 수련 · 지난 7일</h2>`}
 // preview sheet: see the whole sequence, set length and voice, then start
 let pvId='';
@@ -645,13 +647,13 @@ $('today').addEventListener('click',e=>{const t=e.target.closest('[data-td]'),l=
 // her own block -> 오늘의 수련 pool
 let ubIdx=-1;
 function openUb(i){ubIdx=i;$('ubname').textContent=eq.items[i].h;
-  $('ubslots').innerHTML=[['c','센터링'],['w','준비'],['s','선 자세'],['x','정리'],['e','마무리']].map(([k,n])=>`<button data-us="${k}">${n}</button>`).join('')+TH.map(t=>`<button data-us="t:${t.k}">주제 · ${t.k}</button>`).join('');$('ubsh').classList.add('on')}
+  $('ubslots').innerHTML=[['c','센터링'],['w','준비'],['s','선 자세'],['x','정리'],['e','마무리']].map(([k,n])=>`<button data-us="${k}">${n}</button>`).join('')+TH.map(t=>`<button data-us="t:${t.k}">주제 · ${tn(t.k)}</button>`).join('');$('ubsh').classList.add('on')}
 $('ubslots').addEventListener('click',e=>{const b=e.target.closest('[data-us]');if(!b)return;const a=eq.items,h=a[ubIdx],items=[];
   for(let j=ubIdx+1;j<a.length&&a[j].h===undefined;j++)if(canon(a[j].n))items.push({n:a[j].n,sec:a[j].sec||0,lr:a[j].lr||0});
   if(!items.length)return alert('이 블록에 아사나 목록에 있는 동작이 없어요');
   st.ublk.push({id:Date.now().toString(36),slot:b.dataset.us,name:h.h.replace(/\s*·?\s*\d+\s*분\s*$/,''),from:eq.name,items});save();$('ubsh').classList.remove('on');alert('오늘의 수련에 넣었어요. ⚙️ 설정에서 볼 수 있어요.')});
 $('ubclose').addEventListener('click',()=>$('ubsh').classList.remove('on'));
-const slotName=s=>s.startsWith('t:')?'주제 · '+s.slice(2):{c:'센터링',w:'준비',s:'선 자세',x:'정리',e:'마무리'}[s];
+const slotName=s=>s.startsWith('t:')?'주제 · '+tn(s.slice(2)):{c:'센터링',w:'준비',s:'선 자세',x:'정리',e:'마무리'}[s];
 function renderSet(){$('stheme').value=st.set.theme;$('svself').checked=st.set.vself;$('svclass').checked=st.set.vclass;$('sbell').checked=st.set.bell;$('stlen').value=st.set.tlen;
   $('ublist').innerHTML=st.ublk.map(b=>`<div class="sw"><span class="grow"><b>${esc(b.name)}</b> <span class="chip dim">${slotName(b.slot)}</span><small style="display:block;color:var(--mute)">${esc(b.items.map(x=>x.n).join(' – '))}</small></span><button class="btn ghost sm" data-ubx="${b.id}" style="color:#a44">빼기</button></div>`).join('')||'<div class="sub" style="padding:10px 0">아직 없어요. 시퀀스 편집에서 블록 이름을 눌러 "오늘의 수련에 넣기"를 고르세요.</div>';
   const n=Object.keys(st.vfav).length;$('svfav').textContent=n?`블록 ${n}개에 좋아요·별로가 반영돼 있어요`:'아직 평가가 없어요'}
