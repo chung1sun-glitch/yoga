@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f1ea">
+<meta name="theme-color" content="#F5F5F7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="요가 수련">
@@ -11,7 +13,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>요가 수련</title>
 <style>
-:root{--bg:#f6f1ea;--card:#fffdf9;--ink:#2f3a33;--mute:#7b847d;--line:#e6ded2;--sage:#7d9a83;--deep:#4f6b57;--clay:#c97b5a;--soft:#e9efe8}
+:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--mute:#6E6E73;--line:#E8E8ED;--sage:#B98068;--deep:#1D1D1F;--clay:#A4553A;--soft:#F0F0F2;--serif:'Gowun Batang','Nanum Myeongjo',serif}
+/* G2: white ground, grey panels */
+body.g2{--bg:#FFFFFF;--card:#F5F5F7;--soft:#EBEBEF}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
@@ -162,6 +166,55 @@ textarea{resize:vertical;min-height:60px}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .sw:last-child{border-bottom:0}
 .sw input{width:22px;height:22px;accent-color:var(--deep)}
+/* ---- G1 look: grey ground, borderless white cards, serif titles, black pill buttons, terracotta accent ---- */
+h1,.seq h3,#pname,#pnname,.serif{font-family:var(--serif);font-weight:700;letter-spacing:-.3px}
+h1{font-size:30px}
+.card{border:0;border-radius:22px}
+body.g2 .card{border-radius:24px}
+.btn{border-radius:99px;font-weight:600}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.play{background:var(--ink);font-size:16px}
+.chip{background:var(--soft);color:var(--ink)}
+.chip.lr{background:#F6E9E3;color:var(--clay)}
+.it.hd{background:var(--bg);border-radius:12px;margin:8px -6px 0;padding:8px 10px}
+.it.hd .nm b{color:var(--clay)}
+input[type=text],input[type=number],input[type=search],textarea,select{border-color:#D2D2D7;border-radius:12px}
+nav{background:rgba(255,255,255,.92);border-top:1px solid var(--line)}
+nav button{font-size:11px;font-weight:500;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:none;color:var(--clay);font-weight:700}
+.seg{background:var(--soft)}.seg button.on{color:var(--ink);box-shadow:0 0 0 1px #D2D2D7}
+.chips button.on{background:var(--ink);border-color:var(--ink)}
+#player{background:var(--bg)}
+#parc{stroke:var(--ink)}#parc.free{stroke:var(--clay)}
+.bar i{background:var(--clay)}
+.st.c i{box-shadow:0 0 0 5px rgba(29,29,31,.12)}
+.st.n i{background:#F6E9E3}.st.n span,#pside,#pnside{color:var(--clay)}#pside,#pnside{background:#F6E9E3}
+.ctl button{border:0;background:var(--card);color:var(--ink);border-radius:99px}.ctl .big{background:var(--ink)}
+.cal button.has{color:var(--ink)}.cal button.sel{background:var(--ink)}
+/* 오늘의 수련 home */
+.th-date{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;letter-spacing:.06em}
+.th-date button{width:32px;height:32px;border-radius:50%;color:var(--mute);font-size:18px}
+.th-h{font-family:var(--serif);font-size:30px;line-height:1.3;font-weight:700;margin:2px 0 16px;letter-spacing:-.3px}
+.course{display:flex;flex-direction:column;gap:12px;padding:22px 20px 20px}
+.course .lb{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mute)}.course .lb b{color:var(--clay);letter-spacing:.1em}
+.course h2{font-family:var(--serif);font-size:25px;font-weight:400;margin:0}
+.wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.wk div{display:flex;flex-direction:column;gap:6px;font-size:11px;color:var(--mute)}
+.wk i{height:6px;border-radius:3px;background:var(--clay);opacity:.3}.wk .on i{opacity:1}.wk .on{color:var(--ink);font-weight:700}
+.go{display:flex;gap:10px;align-items:center}
+.go .start{flex:1;height:52px;border-radius:26px;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
+.len{display:flex;background:var(--bg);border-radius:26px;height:52px;padding:4px}
+body.g2 .len{background:#fff;box-shadow:inset 0 0 0 1px #D2D2D7}
+.len button{width:42px;border-radius:22px;font-size:13px;color:var(--mute)}.len button.on{background:var(--card);box-shadow:0 0 0 1px #D2D2D7;color:var(--ink);font-weight:700}
+body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
+.stat2{display:grid;grid-template-columns:1fr 1fr;padding:14px 20px}.stat2>div{display:flex;flex-direction:column;gap:2px}.stat2>div+div{border-left:1px solid var(--line);padding-left:18px}
+.stat2 small{font-size:12px;color:var(--mute)}.stat2 b{font-family:var(--serif);font-size:26px}.stat2 b span{font:400 13px/1 -apple-system,"Noto Sans KR",sans-serif;color:var(--mute)}.stat2 .ac{color:var(--clay)}
+.others{padding:4px 20px}.others>p{margin:12px 0 2px;font-size:12px;letter-spacing:.1em;color:var(--mute)}
+.others details{border-bottom:1px solid var(--line)}.others details:last-child{border-bottom:0}
+.others summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;cursor:pointer}.others summary::-webkit-details-marker{display:none}
+.others summary b{font-family:var(--serif);font-size:19px;font-weight:400}.others summary small{color:var(--mute);font-size:13px}
+.others .pl{font-size:14px;color:var(--mute);line-height:1.7;padding-bottom:12px}
+.others .pl .btn{margin-top:8px;width:100%}
 </style>
 </head>
 <body>
@@ -222,6 +275,10 @@ textarea{resize:vertical;min-height:60px}
       <label class="sw">수업 중 음성 안내<input type="checkbox" id="svclass"></label>
       <label class="sw">수업 블록 전환 종소리<input type="checkbox" id="sbell"></label>
     </div>
+    <h2>화면</h2>
+    <div class="card" style="padding:4px 16px">
+      <label class="sw">화면 스타일<select id="stheme" style="width:auto;padding:6px 8px"><option value="g1">회색 바탕 · 흰 카드</option><option value="g2">흰 바탕 · 회색 칸</option></select></label>
+    </div>
     <h2>오늘의 수련</h2>
     <div class="card" style="padding:4px 16px">
       <label class="sw">기본 길이<select id="stlen" style="width:auto;padding:6px 8px"><option value="20">20분</option><option value="30">30분</option><option value="45">45분</option></select></label>
@@ -239,11 +296,11 @@ textarea{resize:vertical;min-height:60px}
 </main>
 
 <nav>
-  <button class="on" data-t="seq"><b>🪷</b>시퀀스</button>
-  <button data-t="asana"><b>🧘</b>아사나</button>
-  <button data-t="note"><b>📝</b>노트</button>
-  <button data-t="log"><b>📅</b>기록</button>
-  <button data-t="set"><b>⚙️</b>설정</button>
+  <button class="on" data-t="seq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>시퀀스</button>
+  <button data-t="asana"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v7M7 10h10M9 21l3-7 3 7"/></svg>아사나</button>
+  <button data-t="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg>노트</button>
+  <button data-t="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>기록</button>
+  <button data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>설정</button>
 </nav>
 
 <datalist id="pnames"></datalist>
@@ -424,12 +481,14 @@ const C1230="[준비] 바즈라 + 파르바타 - 알다 차투랑가 – 아도�
 const LS='yoga-v2';
 let st={seqs:[(q=>(q.items.forEach(x=>{if(x.cue){x.memo=x.cue;x.cue=''}}),q))(mkSeq('c1230','12월 30일 첫 수업',C1230)),mkSeq('ex1','예시 · 하타 70분 (전굴 중심)',EX),mkSeq('ex2','아침 15분 개인 수련',EXSELF,15,'self')],custom:[],logs:[],set:{voice:false,bell:true,custom:[5,0,5,0]}};
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&Array.isArray(o.seqs))st=Object.assign(st,o)}catch(e){}
-st.set=Object.assign({tlen:30,cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.custom=st.custom||[];st.members=st.members||[];st.asel=st.asel||{};st.ublk=st.ublk||[];st.vfav=st.vfav||{};st.ccu=st.ccu||{};
+st.set=Object.assign({theme:'g1',tlen:30,cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.custom=st.custom||[];st.members=st.members||[];st.asel=st.asel||{};st.ublk=st.ublk||[];st.vfav=st.vfav||{};st.ccu=st.ccu||{};
 if(st.ced){for(const id in st.ced){const v=Object.values(st.ced[id])[0];if(v&&!st.ccu[id]){st.ccu[id]=v;st.asel[id]=5}}delete st.ced}
 if(!st.dip){st.seqs.forEach(q=>{q.items=dipItems(q.items);if(q.id==='c1230')q.items.forEach(x=>{if(x.cue){x.memo=x.cue;x.cue=''}})});st.dip=1}
 const C1230MIN=[6,3,6,3,4,3,2,6,2,2,4,4,2,3,3,5,2,10]; // sums to 70
 st.seqs.forEach(q=>{const hs=q.items.filter(x=>x.h!==undefined);if(q.id==='c1230'&&hs.length===C1230MIN.length&&hs.every(x=>!x.min))hs.forEach((x,k)=>x.min=C1230MIN[k])});
+const applyTheme=()=>{document.body.classList.toggle('g2',st.set.theme==='g2');document.querySelector('meta[name=theme-color]').content=st.set.theme==='g2'?'#FFFFFF':'#F5F5F7'};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){alert('저장 공간이 부족해요. 백업을 내보내 주세요.')}};
+applyTheme();
 const catOf=x=>{const id=canon(x.n);return id?PI[id].c:''};
 const keysOf=items=>items.filter(x=>!x.h).map(x=>canon(x.n)).filter(Boolean);
 // planned minutes: block minutes when set, otherwise ~45s per pose and ~15s per transition note
@@ -513,12 +572,21 @@ function daySeqs(day,L){const n=Math.floor(Date.parse(day)/864e5),r=rng(n*7+3),w
     const md=day.slice(5).replace('-','/').replace(/^0/,''),lab=j?t.k:`후굴 과정 ${wk}주차`;
     return {id:`d${day}-${L}-${t.k}`,name:`${md} 오늘의 수련 · ${lab} ${L}분`,target:L,kind:'self',items:dipItems(it),th:t.k,vk,lab,course:!j}})}
 let tday=dkey(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));
+const WKL=['세투 반다','다누라','우스트라','바퀴 준비'],HEADL={'후굴':'오늘은 가슴을<br>여는 날이에요'};
+function weekStat(){const d=new Date(),w=(d.getDay()+6)%7,mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-w),k0=key(mon),L=st.logs.filter(l=>l.d>=k0&&l.d<=key(d));
+  const m=L.reduce((a,l)=>a+(+l.min||0),0);return {n:L.length,t:m>=60?`${Math.floor(m/60)}시간${m%60?' '+m%60+'분':''}`:`${m}분`}}
 function renderToday(){if(st.set.mode!=='self'){$('today').innerHTML='';return}
-  const L=st.set.tlen,Q=daySeqs(tday,L),[,m,d]=tday.split('-');
-  $('today').innerHTML=`<div class="row" style="margin:4px 0 6px"><button class="btn ghost sm" data-td="-1" aria-label="전날">‹</button><h2 class="grow" style="text-align:center;margin:0;font-size:17px">📅 ${+m}월 ${+d}일 오늘의 수련</h2><button class="btn ghost sm" data-td="1" aria-label="다음날">›</button></div>
-  <div class="chips" style="justify-content:center;margin:0 0 10px">${[20,30,45].map(n=>`<button data-tl="${n}" class="${n===L?'on':''}">${n}분</button>`).join('')}</div>`+
-  Q.map(q=>{const done=st.seqs.some(s=>s.id===q.id);return `<div class="card seq"><details class="grow"><summary style="list-style:none;cursor:pointer"><h3>${esc(q.lab)} ${L}분${q.course?' <span class="chip lr">이달의 과정</span>':''}${done?' <span class="chip">내 목록</span>':''}</h3><div class="sub">${q.items.filter(x=>x.h).map(x=>x.h.replace(/ · \d+분/,'')).join(' · ')} · 자세히 ›</div></summary><div class="sub" style="margin-top:6px;line-height:1.6">${q.items.map(x=>x.h?`<b>${esc(x.h)}</b>`:esc(x.n+(x.lr?' 좌우':''))).join('<br>')}</div></details><button class="play" data-tplay="${q.id}" aria-label="${esc(q.lab)} 시작">▶</button></div>`}).join('')+
-  '<h2 style="font-size:15px;color:var(--mute);margin:18px 0 6px">내 개인 수련</h2>'}
+  const L=st.set.tlen,Q=daySeqs(tday,L),[y,m,d]=tday.split('-'),wd='일월화수목금토'[new Date(+y,m-1,+d).getDay()],c=Q[0],wk=Math.min(4,Math.ceil(+d/7)),ws=weekStat(),sk=streak();
+  const rows=q=>q.items.map(x=>x.h?`<b style="color:var(--ink)">${esc(x.h)}</b>`:esc(x.n+(x.lr?' 좌우':''))).join('<br>');
+  $('today').innerHTML=`<div class="th-date"><button data-td="-1" aria-label="전날">‹</button>${+m}월 ${+d}일 ${wd}요일<button data-td="1" aria-label="다음날">›</button></div>
+  <div class="th-h">${HEADL[c.th]||'오늘의 수련'}</div>
+  <div class="card course"><div class="lb"><b>이달의 과정 · ${c.th} ${wk}주차</b><span>${c.items.filter(x=>!x.h).length}동작</span></div>
+   <details><summary style="list-style:none;cursor:pointer"><h2>${c.th==='후굴'?['부장가와 세투 반다','살라바와 다누라','우스트라로 깊게','우르드바 다누라 준비'][wk-1]:esc(c.lab)}</h2></summary><div class="sub" style="line-height:1.7;margin-top:8px">${rows(c)}</div></details>
+   <div class="wk" role="img" aria-label="${c.th} 과정 4주 중 ${wk}주차">${WKL.map((t,i)=>`<div class="${i===wk-1?'on':''}"><i></i>${t}</div>`).join('')}</div>
+   <div class="go"><button class="start" data-tplay="${c.id}">▶&nbsp; ${L}분 시작</button><div class="len" role="group" aria-label="길이">${[20,30,45].map(n=>`<button data-tl="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div></div></div>
+  <div class="card stat2"><div><small>이번 주</small><b>${ws.n}<span> 회 · ${ws.t}</span></b></div><div><small>연속 수련</small><b class="ac">${sk}<span> 일째</span></b></div></div>
+  <div class="card others"><p>다른 후보</p>${Q.slice(1).map(q=>`<details><summary><b>${esc(q.lab)}</b><small>${L}분 ›</small></summary><div class="pl">${rows(q)}<button class="btn" data-tplay="${q.id}">▶ ${esc(q.lab)} ${L}분 시작</button></div></details>`).join('')}</div>
+  <h2 style="font-size:15px;color:var(--mute);margin:18px 0 6px">내 개인 수련</h2>`}
 $('today').addEventListener('click',e=>{const t=e.target.closest('[data-td]'),l=e.target.closest('[data-tl]'),p=e.target.closest('[data-tplay]');
   if(t){const d=new Date(tday);d.setDate(d.getDate()+ +t.dataset.td);tday=dkey(d);return renderToday()}
   if(l){st.set.tlen=+l.dataset.tl;save();return renderToday()}
@@ -535,10 +603,11 @@ $('ubslots').addEventListener('click',e=>{const b=e.target.closest('[data-us]');
   st.ublk.push({id:Date.now().toString(36),slot:b.dataset.us,name:h.h.replace(/\s*·?\s*\d+\s*분\s*$/,''),from:eq.name,items});save();$('ubsh').classList.remove('on');alert('오늘의 수련에 넣었어요. ⚙️ 설정에서 볼 수 있어요.')});
 $('ubclose').addEventListener('click',()=>$('ubsh').classList.remove('on'));
 const slotName=s=>s.startsWith('t:')?'주제 · '+s.slice(2):{c:'센터링',w:'준비',s:'선 자세',x:'정리',e:'마무리'}[s];
-function renderSet(){$('svself').checked=st.set.vself;$('svclass').checked=st.set.vclass;$('sbell').checked=st.set.bell;$('stlen').value=st.set.tlen;
+function renderSet(){$('stheme').value=st.set.theme;$('svself').checked=st.set.vself;$('svclass').checked=st.set.vclass;$('sbell').checked=st.set.bell;$('stlen').value=st.set.tlen;
   $('ublist').innerHTML=st.ublk.map(b=>`<div class="sw"><span class="grow"><b>${esc(b.name)}</b> <span class="chip dim">${slotName(b.slot)}</span><small style="display:block;color:var(--mute)">${esc(b.items.map(x=>x.n).join(' – '))}</small></span><button class="btn ghost sm" data-ubx="${b.id}" style="color:#a44">빼기</button></div>`).join('')||'<div class="sub" style="padding:10px 0">아직 없어요. 시퀀스 편집에서 블록 이름을 눌러 "오늘의 수련에 넣기"를 고르세요.</div>';
   const n=Object.keys(st.vfav).length;$('svfav').textContent=n?`블록 ${n}개에 좋아요·별로가 반영돼 있어요`:'아직 평가가 없어요'}
 $('ublist').addEventListener('click',e=>{const b=e.target.closest('[data-ubx]');if(!b)return;st.ublk=st.ublk.filter(x=>x.id!==b.dataset.ubx);save();renderSet()});
+$('stheme').addEventListener('change',e=>{st.set.theme=e.target.value;applyTheme();save()});
 $('stlen').addEventListener('change',e=>{st.set.tlen=+e.target.value;save()});
 $('svreset').addEventListener('click',()=>{if(!confirm('좋아요·별로 기록을 모두 지울까요?'))return;st.vfav={};save();renderSet()});
 
