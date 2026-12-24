@@ -143,7 +143,8 @@ textarea{resize:vertical;min-height:60px}
 .moods button.on{background:var(--soft);border:2px solid var(--sage)}
 .cueb{padding:4px 10px;border-radius:99px;background:#fbeee6;color:#9a5236;font-size:13px;font-weight:700;white-space:nowrap}
 .bt{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}.bt:last-child{border-bottom:0}.bt small{color:var(--mute)}
-.nc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:15px}.nc small{display:block;color:var(--mute);font-size:12px}
+.nc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:15px}.pv{color:var(--clay);font-weight:700;margin-left:6px;padding:2px 6px}
+.nc small{display:block;color:var(--mute);font-size:12px}
 .nb{margin-bottom:10px}.nb>b{display:block;margin-bottom:4px}.nq{padding:6px 0;border-top:1px dashed var(--line);font-size:15px}.nq small{display:block;color:var(--mute);font-size:12px}
 .mem{cursor:pointer}.mem .chip{margin-left:6px}
 #sum{position:fixed;inset:0;background:#fff;z-index:40;display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 18px 30px}#sum.on{display:block}
@@ -607,11 +608,11 @@ const CUES=[
 ];
 let cueIdx=-1;
 function openCue(i){cueIdx=i;const x=eq.items[i];$('cpose').textContent=x.n;$('cname').value=x.n;$('ctext').value=x.cue;renderCue();
-  const b3=CUE3[canon(x.n)];$('cbase').innerHTML=b3?b3.map((t,k)=>`<button class="nc" data-t="${esc(t)}"><small>${['간결한 지시형','부드러운 이미지형','초보자용 쉬운 말'][k]}</small>${esc(t)}</button>`).join(''):'<div class="sub">이 이름은 동작 목록에 없어 기본 큐잉이 없어요</div>';
+  const b3=CUE3[canon(x.n)];$('cbase').innerHTML=b3?b3.map((t,k)=>`<button class="nc" data-t="${esc(t)}"><small>${['간결한 지시형','부드러운 이미지형','초보자용 쉬운 말'][k]} <span class="pv" data-pv="voice/c/${canon(x.n)}-${k}.mp3">▶ 듣기</span></small>${esc(t)}</button>`).join(''):'<div class="sub">이 이름은 동작 목록에 없어 기본 큐잉이 없어요</div>';
   const e=cueBook()[pkey(x.n)],L=e?Object.values(e.c).filter(c=>c.t!==x.cue):[];
   $('cnote').innerHTML=L.length?L.map(c=>`<button class="nc" data-t="${esc(c.t)}">${esc(c.t)}<small>${useTxt(c)}</small></button>`).join(''):'<div class="sub">이 동작에 적어 둔 다른 큐가 아직 없어요</div>';
   $('cuesh').classList.add('on')}
-$('cbase').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('ctext').value=b.dataset.t;renderCue()});
+$('cbase').addEventListener('click',e=>{const pv=e.target.closest('[data-pv]');if(pv){e.stopPropagation();const b=pv.closest('[data-t]');return vplay([{f:pv.dataset.pv,t:b.dataset.t}])}const b=e.target.closest('[data-t]');if(!b)return;$('ctext').value=b.dataset.t;renderCue()});
 $('cnote').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('ctext').value=b.dataset.t;renderCue()});
 function renderCue(){const t=$('ctext').value,used=[];
   const hits=CUES.map(([from,to])=>{const f=from.find(w=>t.includes(w)&&!used.some(u=>u.includes(w)));if(!f)return '';used.push(f);
@@ -619,7 +620,7 @@ function renderCue(){const t=$('ctext').value,used=[];
   $('cdict').innerHTML=hits||'<div class="empty">사전에 있는 표현이 없어요. 아래 Claude 버튼으로 문장 전체를 바꿔 보세요.</div>'}
 $('ctext').addEventListener('input',renderCue);
 $('cdict').addEventListener('click',e=>{const b=e.target.closest('[data-from]');if(!b)return;$('ctext').value=$('ctext').value.replace(b.dataset.from,b.dataset.to);renderCue()});
-$('cclose').addEventListener('click',()=>$('cuesh').classList.remove('on'));
+$('cclose').addEventListener('click',()=>{vstop();$('cuesh').classList.remove('on')});
 $('capply').addEventListener('click',()=>{const x=eq.items[cueIdx];x.cue=$('ctext').value.trim();x.n=$('cname').value.trim()||x.n;save();$('cuesh').classList.remove('on');renderEdit()});
 $('cuesh').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;const a=eq.items,i=cueIdx;
   if(b.dataset.cm==='x'){if(!confirm(`"${a[i].n}"을 시퀀스에서 뺄까요?`))return;a.splice(i,1);save();$('cuesh').classList.remove('on');return renderEdit()}
