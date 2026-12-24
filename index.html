@@ -120,7 +120,7 @@ textarea{resize:vertical;min-height:60px}
 #ptap{color:var(--mute);font-size:12px;text-align:center;margin-top:4px}
 @media (orientation:landscape) and (max-height:520px){#pstage{grid-template-columns:auto 1fr 1fr;grid-template-areas:'now cue nx';grid-template-rows:1fr;margin-top:2px}#pring{width:min(46dvh,200px)}#pcue{max-height:46dvh;font-size:16px}#pnbox{max-height:56dvh}
  #pbot{display:flex;align-items:center;gap:10px}#pline{flex:1;margin:4px 0 0}#ptap{display:none}.ctl{margin-top:0;width:330px;flex:0 0 auto}.ctl button{height:46px}#pclock{font-size:24px}#psec{margin-top:4px}}
-.ctl{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:12px}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:12px}
 .ctl button{height:54px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:700;color:var(--deep)}
 .ctl .big{background:var(--deep);color:#fff;border:0;font-size:18px}
 
@@ -228,6 +228,7 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
 .others .pl .btn{margin-top:8px;width:100%}
 #astyle,#asort{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}#astyle::-webkit-scrollbar,#asort::-webkit-scrollbar{display:none}
 #astyle button,#asort button{flex:0 0 auto;padding:5px 11px;font-size:13px;white-space:nowrap}
+#player.paused #pring{opacity:.45}#player.paused #ptlbl::after{content:' · 일시정지'}
 </style>
 </head>
 <body>
@@ -423,7 +424,7 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
   </div>
   <div id="ptap">화면을 누르면 다음 동작</div>
   <div id="pbot"><div id="pline" aria-hidden="true"></div>
-  <div class="ctl"><button id="pprev">이전</button><button id="pblock">다음 블록</button><button id="pskip" class="big">다음</button></div></div>
+  <div class="ctl"><button id="pprev">‹ 이전</button><button id="ppause" class="big" aria-pressed="false">일시정지</button><button id="pskip">다음 ›</button></div></div>
 </div>
 
 <div id="sum" role="dialog" aria-label="한 장 보기"><div class="row sumbar" style="margin-bottom:12px"><button class="btn ghost sm" id="sclose">닫기</button><span class="grow"></span><button class="btn sm" id="sprint">인쇄 / PDF 저장</button></div><div id="sbody"></div></div>
@@ -1062,7 +1063,7 @@ let rdy=null;
 function unlockVoice(){try{VA.muted=true;VA.src='voice/p/right.mp3';const pr=VA.play();if(pr)pr.then(()=>{VA.pause();VA.muted=false}).catch(()=>{VA.muted=false})}catch(e){}}
 function startSeq(q){ac();if(!steps(q).length)return;unlockVoice();let n=5;$('rdyname').textContent=q.name;$('rdyn').textContent=n;$('pready').classList.add('on');
   clearInterval(rdy);rdy=setInterval(()=>{n--;if(n<=0)return beginSeq(q);$('rdyn').textContent=n},1000);$('rdygo').onclick=()=>beginSeq(q);$('rdyx').onclick=()=>{clearInterval(rdy);$('pready').classList.remove('on')}}
-function beginSeq(q){clearInterval(rdy);$('pready').classList.remove('on');VA.muted=false;const S=steps(q);P={q,S,i:-1,t0:Date.now(),bt0:Date.now(),endAt:0,tm:0,acc:{},last:Date.now()};$('player').classList.add('on');wake(true);go(0);tick()}
+function beginSeq(q){clearInterval(rdy);$('ppause').textContent='일시정지';$('ppause').setAttribute('aria-pressed',false);$('player').classList.remove('paused');$('pready').classList.remove('on');VA.muted=false;const S=steps(q);P={q,S,i:-1,t0:Date.now(),bt0:Date.now(),endAt:0,tm:0,acc:{},last:Date.now()};$('player').classList.add('on');wake(true);go(0);tick()}
 function go(i){const prev=P.S[P.i],now0=Date.now();if(prev)P.acc[prev.hi]=(P.acc[prev.hi]||0)+now0-P.last;P.last=now0;P.i=i;const s=P.S[i];if(!prev||prev.hi!==s.hi){P.bt0=Date.now();if(prev&&kindOf(P.q)==='class')bell()}
   P.endAt=s.sec?Date.now()+s.sec*1000:0;P.pt0=Date.now();
   $('pname').textContent=s.n;$('pside').textContent=s.side;$('pcue').textContent=s.cue+(s.memo?(s.cue?'\n':'')+'📝 '+s.memo:'');$('ptap').style.visibility=s.sec?'hidden':'visible';$('parc').classList.toggle('free',!s.sec);
@@ -1077,12 +1078,17 @@ function draw(){const now=Date.now();$('pclock').textContent=mmss((now-P.t0)/100
   const left=Math.max(0,P.endAt-now),el=(now-P.pt0)/1000;$('ptlbl').textContent=s.sec?'남은 시간':'머문 시간';
   $('ptime').textContent=s.sec?mmss(Math.ceil(left/1000)):mmss(el);$('parc').style.strokeDashoffset=(s.sec?289*(1-left/(s.sec*1000)):289*(1-(el%60)/60)).toFixed(1)}
 function tick(){if(!P)return;if(P.endAt&&Date.now()>=P.endAt){if(P.i+1<P.S.length)go(P.i+1);else return finishSeq(true)}draw();P.tm=setTimeout(tick,250)}
-$('pstage').addEventListener('click',()=>{if(P)P.i+1<P.S.length?go(P.i+1):finishSeq(true)});
-$('pskip').addEventListener('click',()=>{if(P)P.i+1<P.S.length?go(P.i+1):finishSeq(true)});
-$('pprev').addEventListener('click',()=>{if(P)go(Math.max(0,P.i-1))});
-$('pblock').addEventListener('click',()=>{if(!P)return;const j=P.S.findIndex((s,k)=>k>P.i&&s.hi!==P.S[P.i].hi);j>0?go(j):finishSeq(true)});
+$('pstage').addEventListener('click',()=>{if(P&&P.paused)return setPause(false);if(P)P.i+1<P.S.length?go(P.i+1):finishSeq(true)});
+$('pskip').addEventListener('click',()=>{if(P)setPause(false);if(P)P.i+1<P.S.length?go(P.i+1):finishSeq(true)});
+$('pprev').addEventListener('click',()=>{if(P)setPause(false);if(P)go(Math.max(0,P.i-1))});
+// pause freezes every clock: on resume all start times move forward by the paused span
+function setPause(on){if(!P||!!P.paused===on)return;const now=Date.now();
+  if(on){P.paused=now;clearTimeout(P.tm);VA.pause();try{speechSynthesis.pause()}catch(e){}}
+  else{const d=now-P.paused;P.paused=0;['t0','bt0','pt0','last'].forEach(k=>P[k]+=d);if(P.endAt)P.endAt+=d;if(VA.src&&VA.currentTime&&!VA.ended)VA.play().catch(()=>{});try{speechSynthesis.resume()}catch(e){}tick()}
+  $('ppause').textContent=on?'▶ 계속':'일시정지';$('ppause').setAttribute('aria-pressed',on);$('player').classList.toggle('paused',on)}
+$('ppause').addEventListener('click',()=>P&&setPause(!P.paused));
 $('pstop').addEventListener('click',()=>P&&finishSeq(P.i+1>=P.S.length));
-function finishSeq(full){clearTimeout(P.tm);const cur=P.S[P.i];if(cur)P.acc[cur.hi]=(P.acc[cur.hi]||0)+Date.now()-P.last;
+function finishSeq(full){if(P.paused)setPause(false);clearTimeout(P.tm);const cur=P.S[P.i];if(cur)P.acc[cur.hi]=(P.acc[cur.hi]||0)+Date.now()-P.last;
   const min=Math.max(1,Math.round((Date.now()-P.t0)/60000)),q=P.q,acc=P.acc;P=null;
   const blocks=q.items.filter(x=>x.h!==undefined).map((x,k)=>({h:x.h,plan:x.min||0,act:Math.round((acc[k]||0)/6000)/10})).filter(b=>b.act>0);
   $('player').classList.remove('on');wake(false);const vo=vOn(q);vstop();if(full&&vo)vplay([{f:'voice/p/end.mp3',t:'수고하셨습니다. 수련을 마칩니다.'}]);if(full){bell(396,.4);setTimeout(()=>bell(528,.3),700)}
