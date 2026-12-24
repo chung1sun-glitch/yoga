@@ -288,6 +288,8 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
       <label class="sw">개인 수련 음성 안내 (동작·큐잉)<input type="checkbox" id="svself"></label>
       <label class="sw">수업 중 음성 안내<input type="checkbox" id="svclass"></label>
       <label class="sw">수업 블록 전환 종소리<input type="checkbox" id="sbell"></label>
+      <label class="sw">개인 수련: 동작 뜻도 읽어 주기<input type="checkbox" id="smself"></label>
+      <label class="sw">수업: 동작 뜻도 읽어 주기<input type="checkbox" id="smclass"></label>
     </div>
     <h2>화면</h2>
     <div class="card" style="padding:4px 16px">
@@ -588,7 +590,7 @@ const C1230="[준비] 바즈라 + 파르바타 - 알다 차투랑가 – 아도�
 const LS='yoga-v2';
 let st={seqs:[(q=>(q.items.forEach(x=>{if(x.cue){x.memo=x.cue;x.cue=''}}),q))(mkSeq('c1230','12월 30일 첫 수업',C1230)),mkSeq('ex1','예시 · 하타 70분 (전굴 중심)',EX),mkSeq('ex2','아침 15분 개인 수련',EXSELF,15,'self')],custom:[],logs:[],set:{voice:false,bell:true,custom:[5,0,5,0]}};
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&Array.isArray(o.seqs))st=Object.assign(st,o)}catch(e){}
-st.set=Object.assign({theme:'g1',tlen:30,cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.afav=st.afav||[];st.set.asort=st.set.asort||'cat';st.course=Object.assign({cid:'bb',step:1,round:1,cnt:0,hist:[],saved:{}},st.course||{});st.courses=st.courses||[];st.custom=st.custom||[];st.members=st.members||[];st.asel=st.asel||{};st.ublk=st.ublk||[];st.vfav=st.vfav||{};st.ccu=st.ccu||{};
+st.set=Object.assign({mself:true,mclass:false,theme:'g1',tlen:30,cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.afav=st.afav||[];st.set.asort=st.set.asort||'cat';st.course=Object.assign({cid:'bb',step:1,round:1,cnt:0,hist:[],saved:{}},st.course||{});st.courses=st.courses||[];st.custom=st.custom||[];st.members=st.members||[];st.asel=st.asel||{};st.ublk=st.ublk||[];st.vfav=st.vfav||{};st.ccu=st.ccu||{};
 if(st.ced){for(const id in st.ced){const v=Object.values(st.ced[id])[0];if(v&&!st.ccu[id]){st.ccu[id]=v;st.asel[id]=5}}delete st.ced}
 if(!st.dip){st.seqs.forEach(q=>{q.items=dipItems(q.items);if(q.id==='c1230')q.items.forEach(x=>{if(x.cue){x.memo=x.cue;x.cue=''}})});st.dip=1}
 const C1230MIN=[6,3,6,3,4,3,2,6,2,2,4,4,2,3,3,5,2,10]; // sums to 70
@@ -752,7 +754,7 @@ $('ubslots').addEventListener('click',e=>{const b=e.target.closest('[data-us]');
   st.ublk.push({id:Date.now().toString(36),slot:b.dataset.us,name:h.h.replace(/\s*·?\s*\d+\s*분\s*$/,''),from:eq.name,items});save();$('ubsh').classList.remove('on');alert('오늘의 수련에 넣었어요. ⚙️ 설정에서 볼 수 있어요.')});
 $('ubclose').addEventListener('click',()=>$('ubsh').classList.remove('on'));
 const slotName=s=>s.startsWith('t:')?'주제 · '+tn(s.slice(2)):{c:'센터링',w:'준비',s:'선 자세',x:'정리',e:'마무리'}[s];
-function renderSet(){const C=st.course,M=myCourse();$('sctitle').textContent='이달의 과정 · '+courseName();$('scstep').innerHTML=(M?M.weeks.map((w,i)=>`${i+1}주차 · ${w.lv}`):WKL.map((t,i)=>`${i+1}단계 · ${t}`)).map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');$('scstep').value=C.step;$('schist').textContent=`${C.round}회차 진행 중`+(C.hist.length?` · 마친 과정: ${C.hist.map(h=>`${h.round}회차(${fmtD(h.d)})`).join(', ')}`:'');$('stheme').value=st.set.theme;$('svself').checked=st.set.vself;$('svclass').checked=st.set.vclass;$('sbell').checked=st.set.bell;$('stlen').value=st.set.tlen;
+function renderSet(){const C=st.course,M=myCourse();$('sctitle').textContent='이달의 과정 · '+courseName();$('scstep').innerHTML=(M?M.weeks.map((w,i)=>`${i+1}주차 · ${w.lv}`):WKL.map((t,i)=>`${i+1}단계 · ${t}`)).map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');$('scstep').value=C.step;$('schist').textContent=`${C.round}회차 진행 중`+(C.hist.length?` · 마친 과정: ${C.hist.map(h=>`${h.round}회차(${fmtD(h.d)})`).join(', ')}`:'');$('stheme').value=st.set.theme;$('svself').checked=st.set.vself;$('svclass').checked=st.set.vclass;$('sbell').checked=st.set.bell;$('smself').checked=st.set.mself;$('smclass').checked=st.set.mclass;$('stlen').value=st.set.tlen;
   $('ublist').innerHTML=st.ublk.map(b=>`<div class="sw"><span class="grow"><b>${esc(b.name)}</b> <span class="chip dim">${slotName(b.slot)}</span><small style="display:block;color:var(--mute)">${esc(b.items.map(x=>x.n).join(' – '))}</small></span><button class="btn ghost sm" data-ubx="${b.id}" style="color:#a44">빼기</button></div>`).join('')||'<div class="sub" style="padding:10px 0">아직 없어요. 시퀀스 편집에서 블록 이름을 눌러 "오늘의 수련에 넣기"를 고르세요.</div>';
   const n=Object.keys(st.vfav).length;$('svfav').textContent=n?`블록 ${n}개에 좋아요·별로가 반영돼 있어요`:'아직 평가가 없어요'}
 $('ublist').addEventListener('click',e=>{const b=e.target.closest('[data-ubx]');if(!b)return;st.ublk=st.ublk.filter(x=>x.id!==b.dataset.ubx);save();renderSet()});
@@ -1061,7 +1063,7 @@ $('cask').addEventListener('click',()=>copy(`요가 큐잉을 다르게 표현�
 let AC=null;const ac=()=>{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
 function bell(f=528,vol=.35){if(!st.set.bell)return;try{const c=ac(),t=c.currentTime;[[f,vol],[f*2.76,vol*.25],[f*5.4,vol*.08]].forEach(([fr,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+3.3)})}catch(e){}}
 // ---- voice guide: recorded clip when it exists, otherwise the phone's own Korean voice ----
-// files: voice/n/<poseId>.mp3 (names), voice/c/<poseId>-<0..2>.mp3 (default cues), voice/p/<key>.mp3 (phrases)
+// files: voice/n2/<poseId>.mp3 (names, "아사나" spaced), voice/nm/<poseId>.mp3 (name + meaning), voice/c/<poseId>-<0..2>.mp3 (default cues), voice/p/<key>.mp3 (phrases)
 const VA=new Audio();let vq=[];
 const vOn=q=>q&&(kindOf(q)==='self'?st.set.vself:st.set.vclass);
 function tts(t,done){if(!t||!window.speechSynthesis)return done&&done();try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;u.onend=u.onerror=()=>done&&done();speechSynthesis.speak(u)}catch(e){done&&done()}}
@@ -1071,7 +1073,7 @@ function vnext(){const it=vq.shift();if(!it)return;let done=false;const fb=()=>{
   if(!it.f)return fb();VA.onended=()=>{done=true;vnext()};VA.onerror=fb;VA.src=it.f;const pr=VA.play();if(pr)pr.catch(fb)}
 function speakStep(s,newBlock){const id=canon(s.n),k=id&&CUE3[id]?CUE3[id].indexOf(s.cue):-1,L=[];
   if(newBlock&&s.h)L.push({t:s.h.replace(/\s*·?\s*\d+\s*분\s*$/,'')});
-  L.push({f:id&&norm(s.n)===norm(PI[id].k)?`voice/n/${id}.mp3`:'',t:s.n});
+  L.push({f:id&&norm(s.n)===norm(PI[id].k)?`voice/${(P&&kindOf(P.q)==='class'?st.set.mclass:st.set.mself)?'nm':'n2'}/${id}.mp3`:'',t:s.n});
   if(s.side)L.push({f:`voice/p/${s.side==='오른쪽'?'right':'left'}.mp3`,t:s.side});
   if(s.cue)L.push({f:k>=0?`voice/c/${id}-${k}.mp3`:'',t:s.cue});
   vplay(L)}
@@ -1192,6 +1194,8 @@ $('dlogs').addEventListener('click',e=>{const j=e.target.closest('[data-j]');if(
 $('svself').addEventListener('change',e=>{st.set.vself=e.target.checked;save()});
 $('svclass').addEventListener('change',e=>{st.set.vclass=e.target.checked;save()});
 $('sbell').addEventListener('change',e=>{st.set.bell=e.target.checked;save()});
+$('smself').addEventListener('change',e=>{st.set.mself=e.target.checked;save()});
+$('smclass').addEventListener('change',e=>{st.set.mclass=e.target.checked;save()});
 
 // ---- asana menu: all-asana default style, per-asana pick (built-in or custom) ----
 const CATN={center:'앉기·센터링',warm:'준비',stand:'선 자세',bal:'균형',fwd:'전굴',hip:'고관절',twist:'비틀기',side:'측굴',back:'후굴',core:'코어',inv:'역자세',rest:'휴식'};
