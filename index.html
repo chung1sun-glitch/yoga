@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f1ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="요가 수련">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>요가 수련</title>
+<style>
+:root{--bg:#f6f1ea;--card:#fffdf9;--ink:#2f3a33;--mute:#7b847d;--line:#e6ded2;--sage:#7d9a83;--deep:#4f6b57;--clay:#c97b5a;--soft:#e9efe8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+h1{font-size:28px;margin:4px 0 14px;letter-spacing:-.5px}
+h2{font-size:18px;margin:22px 0 10px}
+.sub{color:var(--mute);font-size:14px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:rgba(246,241,234,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:5}
+nav button{flex:0 1 120px;padding:8px 0 6px;border-radius:14px;color:var(--mute);font-size:13px;font-weight:600}
+nav button b{display:block;font-size:22px;line-height:1.1}
+nav button.on{color:var(--deep);background:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:14px;background:var(--deep);color:#fff;font-weight:700}
+.btn.ghost{background:var(--soft);color:var(--deep)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:12px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+input[type=text],input[type=number],input[type=search],textarea,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px}
+textarea{resize:vertical;min-height:60px}
+
+/* sequence list */
+.seq{display:flex;align-items:center;gap:12px}
+.seq h3{margin:0;font-size:17px}
+.play{width:52px;height:52px;border-radius:50%;background:var(--deep);color:#fff;font-size:20px;flex:0 0 auto}
+
+/* editor */
+.total{position:sticky;top:0;background:var(--bg);padding:6px 0 10px;z-index:2}
+.items{list-style:none;margin:0;padding:0}
+.it{border-bottom:1px solid var(--line);padding:9px 0}
+.it:last-child{border-bottom:0}
+.it .top{display:flex;align-items:center;gap:10px;cursor:pointer}
+.it .nm{flex:1;min-width:0}.it .nm b{display:block;font-weight:650}.it .nm small{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.tr .nm b{font-weight:500;color:var(--mute)}
+.it.hd{background:var(--soft);margin:6px -14px 0;padding:8px 14px;border-bottom:0}
+.it.hd .nm b{color:var(--deep);font-size:15px}
+.chip{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--deep);white-space:nowrap}
+.chip.lr{background:#f4e4dc;color:#9a5236}
+.ed{display:none;margin:10px 0 0;gap:8px;flex-wrap:wrap}
+.it.open .ed{display:flex}
+.ed .f{display:flex;align-items:center;gap:6px}
+.ed input[type=number]{width:84px}
+.ed input[type=text],.ed textarea{flex-basis:100%}
+
+/* sheets */
+.sheet{position:fixed;inset:0;background:rgba(30,36,32,.35);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.sheet>div{background:var(--bg);width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 16px);max-height:90dvh;overflow:auto}
+.plist button{display:flex;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);gap:10px;align-items:baseline}
+.plist small{color:var(--mute)}
+
+/* advice */
+.adv{padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.adv:last-child{border-bottom:0}.adv.warn{color:#9a3d22}
+.sim{background:#fbeee6;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:15px}.sim>b{display:block;color:#9a5236;margin-bottom:2px}
+.cd{padding:8px 0;border-bottom:1px solid var(--line)}.cd:last-child{border-bottom:0}.cd b{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.cd button{margin:0 6px 6px 0;padding:6px 12px;border-radius:99px;background:var(--soft);color:var(--deep);font-size:14px}
+
+/* class player */
+#player{position:fixed;inset:0;background:linear-gradient(#f6f1ea,#e9efe8);z-index:30;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+#player.on{display:flex}
+.ptop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:var(--mute);font-size:14px;gap:8px}
+.ptop>:first-child{justify-self:start}#pcount{justify-self:end;font-weight:600}
+.tot{text-align:center;line-height:1.1}.tot small{display:block;font-size:11px;font-weight:700;letter-spacing:1px}
+#pclock{font-variant-numeric:tabular-nums;font-weight:800;color:var(--deep);font-size:30px}#pgoal{font-size:14px;color:var(--mute);font-weight:600}
+.bar{height:6px;width:100%;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--sage);width:0}
+#psec{margin-top:16px;font-weight:700;color:var(--clay);font-size:15px}
+#psecplan{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+#pstage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:'now nx' 'cue cue';grid-template-rows:1fr auto;gap:12px;align-items:center;align-content:center;cursor:pointer;margin-top:8px;word-break:keep-all}
+#pnow{grid-area:now}#pnbox{grid-area:nx}#pcue{grid-area:cue}
+.half{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.lbl{font-size:13px;font-weight:800;letter-spacing:1px;color:var(--mute);margin-bottom:6px}
+.lbl.nx{color:#fff;background:var(--clay);border-radius:99px;padding:2px 12px}
+#pring{position:relative;width:min(100%,40dvh,250px);aspect-ratio:1}
+#pring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#pring circle{fill:none;stroke-width:6}#pring .trk{stroke:var(--line)}
+#parc{stroke:var(--deep);stroke-linecap:round;stroke-dasharray:289;transition:stroke-dashoffset .25s linear}
+#parc.free{stroke:var(--sage)}
+#ptlbl{font-size:12px;color:var(--mute);font-weight:600;margin-bottom:-4px}
+#pring .in{position:absolute;inset:12%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#pname{font-size:clamp(17px,5.4vw,28px);font-weight:800;line-height:1.2;letter-spacing:-.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pside,#pnside{font-weight:700;color:#9a5236;background:#f4e4dc;border-radius:99px;padding:1px 10px;font-size:14px}
+#pside:empty,#pnside:empty,#ptime:empty,#pnblock:empty{display:none}
+#ptime{font-size:clamp(22px,7vw,34px);font-weight:300;font-variant-numeric:tabular-nums;color:var(--deep)}
+#pnbox{background:var(--card);border:2px solid var(--clay);border-radius:20px;padding:14px 10px;justify-content:center}
+#pnname{font-size:clamp(20px,6.2vw,32px);font-weight:800;line-height:1.2;letter-spacing:-.5px;margin:2px 0 6px}
+#pnblock{font-size:13px;font-weight:700;color:var(--clay)}
+#pncue{color:var(--mute);font-size:14px;line-height:1.45;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pline{display:flex;position:relative;margin:16px -6px 4px}
+#pline::before{content:"";position:absolute;left:12%;right:12%;top:9px;height:4px;background:var(--line);border-radius:4px}
+.st{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;min-width:0}
+.st i{width:18px;height:18px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.st span{font-size:12.5px;color:var(--mute);text-align:center;padding:0 3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.st.c i{background:var(--deep);border-color:var(--deep);box-shadow:0 0 0 5px rgba(79,107,87,.2)}.st.c span{color:var(--deep);font-weight:800;font-size:13.5px}
+.st.n i{border-color:var(--clay);background:#fbeee6}.st.n span{color:#9a5236;font-weight:700}
+.st.e i{visibility:hidden}
+#pcue{color:var(--deep);font-size:17px;line-height:1.5;white-space:pre-wrap;max-height:22dvh;overflow:auto;text-align:center}
+#pcue:empty{display:none}
+#ptap{color:var(--mute);font-size:12px;text-align:center;margin-top:4px}
+@media (orientation:landscape) and (max-height:520px){#pstage{grid-template-columns:auto 1fr 1fr;grid-template-areas:'now cue nx';grid-template-rows:1fr;margin-top:2px}#pring{width:min(46dvh,200px)}#pcue{max-height:46dvh;font-size:16px}#pnbox{max-height:56dvh}
+ #pbot{display:flex;align-items:center;gap:10px}#pline{flex:1;margin:4px 0 0}#ptap{display:none}.ctl{margin-top:0;width:330px;flex:0 0 auto}.ctl button{height:46px}#pclock{font-size:24px}#psec{margin-top:4px}}
+.ctl{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:12px}
+.ctl button{height:54px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:700;color:var(--deep)}
+.ctl .big{background:var(--deep);color:#fff;border:0;font-size:18px}
+
+/* log */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats b{display:block;font-size:24px;color:var(--deep)}
+.stats small{color:var(--mute)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-size:12px;color:var(--mute);padding:4px 0}
+.cal button{aspect-ratio:1;border-radius:12px;font-size:14px;position:relative;background:transparent}
+.cal button.has{background:var(--soft);font-weight:700;color:var(--deep)}
+.cal button.t{outline:2px solid var(--clay);outline-offset:-2px}
+.cal button.sel{background:var(--deep);color:#fff}
+.cal i{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);display:flex;gap:2px}
+.cal i span{width:5px;height:5px;border-radius:50%;background:var(--sage)}
+.cal i span.c{background:var(--clay)}
+.cal button.sel i span{background:#fff}
+.lg{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.lg:last-child{border-bottom:0}
+.lg .mo{font-size:24px;line-height:1}
+.lg small{color:var(--mute)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{padding:10px 0;border-radius:11px;font-weight:700;color:var(--mute)}.seg button.on{background:var(--card);color:var(--deep);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.moods{display:flex;justify-content:space-between;gap:6px}
+.moods button{flex:1;font-size:28px;padding:8px 0;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.moods button.on{background:var(--soft);border:2px solid var(--sage)}
+.cueb{padding:4px 10px;border-radius:99px;background:#fbeee6;color:#9a5236;font-size:13px;font-weight:700;white-space:nowrap}
+.bt{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}.bt:last-child{border-bottom:0}.bt small{color:var(--mute)}
+.nc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:15px}.nc small{display:block;color:var(--mute);font-size:12px}
+.nb{margin-bottom:10px}.nb>b{display:block;margin-bottom:4px}.nq{padding:6px 0;border-top:1px dashed var(--line);font-size:15px}.nq small{display:block;color:var(--mute);font-size:12px}
+.mem{cursor:pointer}.mem .chip{margin-left:6px}
+#sum{position:fixed;inset:0;background:#fff;z-index:40;display:none;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 18px 30px}#sum.on{display:block}
+.cols{columns:2 280px;column-gap:24px}.blk{break-inside:avoid;margin-bottom:12px;font-size:15px;line-height:1.55}.blk>b{color:var(--clay)}.blk small{color:var(--mute)}
+@media print{body>*:not(#sum){display:none!important}#sum{position:static;display:block;padding:0}.sumbar{display:none!important}.blk{font-size:12px}}
+.empty{color:var(--mute);text-align:center;padding:16px 0}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:0}
+.sw input{width:22px;height:22px;accent-color:var(--deep)}
+</style>
+</head>
+<body>
+<main>
+  <section class="tab on" id="t-seq">
+    <h1>시퀀스</h1>
+    <div class="seg" id="mode"><button data-k="class">👥 수업용</button><button data-k="self">🧘 개인 수련</button></div>
+    <div id="seqlist"></div>
+    <div class="row"><button class="btn ghost grow" id="newseq">+ 새 시퀀스</button><button class="btn ghost grow" id="newtext">🎤 말·글로 만들기</button></div>
+  </section>
+
+  <section class="tab" id="t-edit">
+    <div class="row" style="margin-bottom:10px"><button class="btn ghost sm" id="eback">‹ 목록</button><span class="grow"></span><button class="btn ghost sm" id="edel" style="color:#a44">삭제</button></div>
+    <input type="text" id="ename" maxlength="40" aria-label="시퀀스 이름" style="font-size:22px;font-weight:700;border:0;background:transparent;padding:4px 0">
+    <div class="total"><div class="row"><span class="sub grow" id="etotal"></span><button class="btn sm" id="eplay">▶ 수업 시작</button></div>
+      <div class="row sub" style="margin-top:6px"><span class="grow"></span><select id="ekind" style="width:auto;padding:6px 8px"><option value="class">수업용</option><option value="self">개인 수련</option></select></div></div>
+    <div class="card" style="padding:4px 14px"><ul class="items" id="eitems"></ul></div>
+    <div class="row"><button class="btn ghost grow" id="eadd">+ 동작</button><button class="btn ghost grow" id="ehead">+ 블록</button><button class="btn ghost grow" id="etext">🎤 말·글로</button></div>
+    <h2>시퀀스 점검</h2>
+    <div class="card" id="advice"></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost grow" id="esum">📄 한 장 보기·인쇄</button><button class="btn ghost grow" id="eask">🤖 Claude에게 물어보기</button></div>
+  </section>
+
+  <section class="tab" id="t-note">
+    <h1>노트</h1>
+    <div class="seg" id="nmode"><button data-k="cue" class="on">💬 큐잉 노트</button><button data-k="mem">👥 회원 메모</button></div>
+    <div id="ncue"><input type="search" id="nq" placeholder="동작 검색" style="margin-bottom:10px"><div id="nlist"></div>
+      <p class="sub">시퀀스에 적은 큐와 수업에서 쓴 큐가 동작별로 모여요. 편집 화면의 ✨ 버튼에서도 볼 수 있어요.</p></div>
+    <div id="nmem" style="display:none"><div id="mlist"></div><button class="btn ghost" id="madd" style="width:100%">+ 회원 추가</button>
+      <p class="sub">회원 메모는 이 휴대폰 안에만 저장돼요. 이름 대신 별칭을 써도 좋아요.</p></div>
+  </section>
+
+  <section class="tab" id="t-log">
+    <h1>수련 기록</h1>
+    <div class="card stats" id="stats"></div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><button class="btn ghost sm" id="mprev">‹</button><b class="grow" id="mtitle" style="text-align:center"></b><button class="btn ghost sm" id="mnext">›</button></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="row"><h2 class="grow" id="dtitle"></h2><button class="btn ghost sm" id="addlog">+ 직접 기록</button></div>
+    <div class="card" id="dlogs" style="padding:4px 16px"></div>
+    <h2>설정</h2>
+    <div class="card" style="padding:4px 16px">
+      <label class="sw">동작 이름 음성 안내<input type="checkbox" id="svoice"></label>
+      <label class="sw">블록 전환 종소리<input type="checkbox" id="sbell"></label>
+      <div class="sw">백업 파일로 내보내기<button class="btn ghost sm" id="bexp">내보내기</button></div>
+      <div class="sw">백업 불러오기<label class="btn ghost sm">불러오기<input type="file" id="bimp" accept="application/json,.json" hidden></label></div>
+    </div>
+    <p class="sub">기록은 이 휴대폰 안에만 저장돼요. 가끔 내보내기로 백업해 두세요.</p>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-t="seq"><b>🪷</b>시퀀스</button>
+  <button data-t="note"><b>📝</b>노트</button>
+  <button data-t="log"><b>📅</b>기록</button>
+</nav>
+
+<datalist id="pnames"></datalist>
+
+<div class="sheet" id="pick"><div>
+  <div class="row" style="margin-bottom:10px"><input type="search" id="pq" placeholder="동작 검색 (바즈라, 단다, 다운독…)" class="grow"><button class="btn ghost sm" id="pclose">닫기</button></div>
+  <div class="row" style="margin-bottom:6px"><input type="text" id="pcustom" maxlength="40" placeholder="목록에 없으면 직접 입력" class="grow"><button class="btn sm" id="padd">추가</button></div>
+  <div class="plist" id="plist"></div>
+</div></div>
+
+<div class="sheet" id="txt"><div>
+  <div class="row"><h2 class="grow" style="margin-top:4px" id="ttitle">🎤 말·글로 만들기</h2><button class="btn ghost sm" id="tclose">닫기</button></div>
+  <p class="sub" style="margin-top:0">블록은 [대괄호], 동작은 – 로 이어요. 말할 때는 "준비 블록, 바즈라 다음 파르바타 다음 아도무카"처럼요. 시간(1분, 30초)·좌우·(괄호 안 큐)도 알아들어요.</p>
+  <input type="text" id="tname" maxlength="40" placeholder="시퀀스 이름 (예: 1월 6일 수업)" style="margin-bottom:8px">
+  <textarea id="ttext" rows="9" placeholder="[준비] 바즈라 + 파르바타 – 알다 차투랑가 – 아도무카 스바나&#10;[전굴] 자누시르사 – 단다"></textarea>
+  <div class="row" style="margin:10px 0"><button class="btn ghost grow" id="tmic">🎤 말하기</button><button class="btn grow" id="tgo">시퀀스로 만들기</button></div>
+  <p class="sub" id="tmsg"></p>
+  <button class="btn ghost" id="tclaude" style="width:100%">🤖 Claude에게 70분 수업 짜 달라고 하기 (복사)</button>
+</div></div>
+
+<div class="sheet" id="cuesh"><div>
+  <div class="row"><h2 class="grow" style="margin-top:4px" id="cpose"></h2><button class="btn ghost sm" id="cclose">닫기</button></div>
+  <h2 style="font-size:16px;margin-top:4px">기본 큐잉 <small class="sub">누르면 아래 칸에 들어가요</small></h2>
+  <div id="cbase"></div>
+  <h2 style="font-size:16px">내 큐잉 <small class="sub">수업 화면에 크게 보여요</small></h2>
+  <textarea id="ctext" rows="4" placeholder="큐잉 문장을 적거나 위에서 골라 주세요"></textarea>
+  <h2 style="font-size:16px">내 큐잉 노트 <small class="sub">예전에 쓴 큐 — 누르면 가져와요</small></h2>
+  <div id="cnote"></div>
+  <h2 style="font-size:16px">표현 사전 <small class="sub">누르면 바로 바뀌어요</small></h2>
+  <div id="cdict"></div>
+  <button class="btn ghost" id="cask" style="width:100%;margin:12px 0 8px">🤖 Claude에게 5가지 표현 받기 (복사)</button>
+  <button class="btn" id="capply" style="width:100%">저장</button>
+  <h2 style="font-size:16px">동작 이름·순서</h2>
+  <div class="row"><input type="text" id="cname" maxlength="60" list="pnames" class="grow" aria-label="동작 이름"><button class="btn ghost sm" data-cm="-1" aria-label="위로">↑</button><button class="btn ghost sm" data-cm="1" aria-label="아래로">↓</button><button class="btn ghost sm" data-cm="x" style="color:#a44">삭제</button></div>
+</div></div>
+
+<div class="sheet" id="msh"><div>
+  <h2 style="margin-top:4px">회원 메모</h2>
+  <input type="text" id="mname" maxlength="20" placeholder="이름 또는 별칭" style="margin-bottom:8px">
+  <textarea id="mnote" rows="6" placeholder="주의할 점 (허리·무릎·목, 임신, 수술 이력…), 좋아하는 동작, 수업 반응"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" id="mdel" style="color:#a44">삭제</button><span class="grow"></span><button class="btn ghost" id="mcancel">닫기</button><button class="btn" id="msave">저장</button></div>
+</div></div>
+
+<div class="sheet" id="fin"><div>
+  <h2 id="ftitle" style="margin-top:4px">수업 완료 🙏</h2>
+  <div class="row" style="margin-bottom:10px"><input type="text" id="fname" maxlength="40" class="grow" aria-label="이름"><input type="number" id="fmin" min="1" max="300" style="width:90px" aria-label="분"><span>분</span></div>
+  <input type="date" id="fdate" style="margin-bottom:10px;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff">
+  <div class="moods" id="fkind" style="margin-bottom:12px"><button data-k="class" style="font-size:16px">👥 수업</button><button data-k="self" style="font-size:16px">🧘 개인 수련</button></div>
+  <label class="row" id="fpeople" style="margin-bottom:10px">회원 수<input type="number" id="fppl" min="0" max="99" style="width:80px">명</label>
+  <div class="card" id="fblocks" style="padding:8px 14px"></div>
+  <div class="sub" style="margin-bottom:6px">컨디션 / 수업 느낌</div>
+  <div class="moods" id="fmood"></div>
+  <textarea id="fmemo" placeholder="메모 (회원 반응, 시간이 남거나 모자란 구간, 다음에 바꿀 점…)" style="margin:12px 0"></textarea>
+  <div class="row"><button class="btn ghost grow" id="fskip">기록 안 함</button><button class="btn grow" id="fsave">저장</button></div>
+</div></div>
+
+<div id="player" role="dialog" aria-label="수업 진행">
+  <div class="ptop"><button class="btn ghost sm" id="pstop">끝내기</button><div class="tot"><small>전체 시간</small><span id="pclock">0:00</span> <span id="pgoal"></span></div><span id="pcount"></span></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="row" style="justify-content:space-between"><div id="psec"></div><div id="psecplan"></div></div>
+  <div id="pstage">
+    <div class="half" id="pnow"><div class="lbl">지금</div>
+      <div id="pring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46"/><circle id="parc" cx="50" cy="50" r="46"/></svg>
+        <div class="in"><b id="pname"></b><span id="pside"></span><span id="ptlbl"></span><span id="ptime"></span></div></div></div>
+    <div class="half" id="pnbox"><div class="lbl nx">다음 ▶</div><span id="pnblock"></span><b id="pnname"></b><span id="pnside"></span><div id="pncue"></div></div>
+    <div id="pcue"></div>
+  </div>
+  <div id="ptap">화면을 누르면 다음 동작</div>
+  <div id="pbot"><div id="pline" aria-hidden="true"></div>
+  <div class="ctl"><button id="pprev">이전</button><button id="pblock">다음 블록</button><button id="pskip" class="big">다음</button></div></div>
+</div>
+
+<div id="sum" role="dialog" aria-label="한 장 보기"><div class="row sumbar" style="margin-bottom:12px"><button class="btn ghost sm" id="sclose">닫기</button><span class="grow"></span><button class="btn sm" id="sprint">인쇄 / PDF 저장</button></div><div id="sbody"></div></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const mmss=s=>`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+const fmtD=d=>{const [,m,dd]=d.split('-').map(Number);return `${m}월 ${dd}일`};
+
+// ---- pose library: [id, name as taught, category, other names it may be called] ----
+// categories: center, warm, stand, bal, back, fwd, hip, twist, side, core, inv, rest
+const LIB=[
+ ['vajra','바즈라 아사나','center','바즈라,금강좌,무릎 꿇고 앉기'],['sukha','수카 아사나','center','수카,편안한 앉은 자세,책상다리,수카아사나'],
+ ['danda','단다 아사나','center','단다,막대 자세'],['parvata','파르바타 아사나','warm','파르바타'],
+ ['table','알다 차투랑가','warm','테이블,네발 기기,알다차투랑가'],['marjari','마르자리 아사나','warm','고양이,캣카우,고양이 소,마르자리'],
+ ['adho','아도무카 스바나 아사나','warm','아도무카,아도무카 스바나,다운독,다운도그,아래를 향한 개'],
+ ['suryaA','수리야 나마스카라 A','warm','태양경배 A,태양 경배 A,수리야 나마스카라'],['suryaB','수리야 나마스카라 B','warm','태양경배 B,태양 경배 B'],
+ ['tada','타다 아사나','stand','타다,산 자세,사마스티티'],['uttana','욷타나 아사나','fwd','욷타나,우타나,우타나사나,서서 전굴'],
+ ['padahasta','파다하스타 아사나','fwd','파다하스타'],['prasarita','프라사리타 파도타나 아사나','fwd','프라사리타,다리 벌린 전굴'],
+ ['parsvottana','파르스보타나 아사나','fwd','파르스보타나,피라미드'],['utkata','웃카타 아사나','stand','웃카타,의자 자세,체어'],
+ ['trikona','트리코나 아사나','stand','트리코나,삼각 자세,트라이앵글'],['parsvakona','욷티타 파르스바코나 아사나','stand','파르스바코나,측면 각도,사이드 앵글'],
+ ['vira1','비라바드라 아사나 1','stand','비라바드라 1,전사 1,전사 자세 1,워리어 1,워리어 원'],['vira2','비라바드라 아사나 2','stand','비라바드라 2,전사 2,전사 자세 2,워리어 2,워리어 투'],
+ ['vira3','비라바드라 아사나 3','bal','비라바드라 3,전사 3,워리어 3'],['anjaneya','안자네야 아사나','stand','안자네야,로우 런지,런지'],
+ ['vrksa','브륵샤 아사나','bal','브륵샤,나무 자세,트리'],['garuda','가루다 아사나','bal','가루다,독수리'],['ardhachandra','알다 찬드라 아사나','bal','알다 찬드라,반달'],
+ ['baka','바카 아사나','bal','바카,까마귀,크로우'],['malasana','말라 아사나','hip','말라,화환,쪼그려 앉기'],
+ ['plank','차투랑가','core','플랭크,판자'],['chaturdanda','차투랑가 단다 아사나','core','차투랑가 단다,차투랑가단다'],['nava','나바 아사나','core','나바,보트'],
+ ['makara','마카라 아사나','rest','마카라,악어'],['bhujanga','부장가 아사나','back','부장가,코브라'],['salabha','살라바 아사나','back','살라바,메뚜기'],
+ ['setu','세투 반다 아사나','back','세투 반다,브릿지'],['dhanura','다누라 아사나','back','다누라,활 자세'],['ustra','우스트라 아사나','back','우스트라,낙타'],
+ ['urdhvadhanura','우르드바 다누라 아사나','back','우르드바 다누라,바퀴,휠'],['matsya','마츠야 아사나','back','마츠야,물고기'],
+ ['bharadvaja','바라드바자 아사나','twist','바라드바자'],['ardhamatsy','알다 마첸드라 아사나','twist','알다 마첸드라,앉은 비틀기'],
+ ['suptamatsy','숩다 마첸드라 아사나','twist','숩다 마첸드라,누운 비틀기'],['parivjanu','파리브르타 자누시르사 아사나','side','파리브르타 자누시르사,파리브르타 자누 시르사'],
+ ['janu','자누시르사 아사나','fwd','자누시르사,자누 시르사,머리 무릎'],['paschi','파스치모타나 아사나','fwd','파스치모타나,파스치모타나아사나,앉은 전굴'],
+ ['upavistha','우파비스타 코나 아사나','fwd','우파비스타 코나,다리 벌린 앉은 전굴'],['suptapaschi','숩다 파스치모타나','fwd','숩다 파스치모타나'],
+ ['baddha','받다코나 아사나','hip','받다코나,받다 코나,나비 자세'],['ardhapadma','알다 파드마 아사나','hip','알다 파드마,반연꽃'],
+ ['manduki','만두키 아사나','hip','만두키,개구리'],['gomukha','고무카 아사나','hip','고무카,소머리'],['kapota','에카 파다 라자카포타 아사나','hip','라자카포타,비둘기'],
+ ['hala','할라 아사나','inv','할라,쟁기'],['karna','까르나피다 아사나','inv','까르나피다,카르나피다'],['sarvanga','살람바 사르방가 아사나','inv','사르방가,어깨서기'],
+ ['pavana','파반묵타 아사나','rest','파반묵타,바람빼기'],['ananda','아난다 발라 아사나','rest','아난다 발라,해피 베이비,행복한 아기'],
+ ['bala','발라 아사나','rest','발라,아기 자세,차일드'],['suptadanda','숩다 단다 아사나','rest','숩다 단다'],
+ ['sava','사바 아사나','rest','사바아사나,사바사나,사바,송장 자세']
+].map(([id,k,c,al])=>({id,k,c,al:al.split(',')}));
+const PI=Object.fromEntries(LIB.map(p=>[p.id,p]));
+const norm=s=>String(s).replace(/\(.*?\)/g,'').replace(/\s|아사나|자세|-/g,'').toLowerCase();
+// every spelling -> pose id; the longest spelling found in a name wins ("차투랑가 단다" over "단다")
+const SPELL=LIB.flatMap(p=>[p.k,...p.al].map(a=>[norm(a),p.id])).filter(([a])=>a.length>1).sort((x,y)=>y[0].length-x[0].length);
+const canon=name=>{const n=norm(name);const hit=SPELL.find(([a])=>n.includes(a));return hit?hit[1]:null};
+console.assert(canon('차투랑가 단다')==='chaturdanda'&&canon('숩다 단다에서 만나')==='suptadanda'&&canon('파리브르타 자누시르사 부동')==='parivjanu'&&canon('욷타나 아사나1단계')==='uttana'&&canon('손바닥 허벅지 옆 바닥')===null&&canon('왼 다리 절반 접고')===null,'pose spellings');
+
+// ---- text / speech -> items. "[블록] A – B – C" or "준비 블록, A 다음 B" ----
+function parseText(t){const out=[];
+  t.replace(/\*\*/g,'').split(/\n+/).forEach(line=>{line=line.trim().replace(/^\d+[.)]\s*/,'');if(!line)return;
+    let m=line.match(/^\[([^\]]+)\]\s*(.*)$/);if(m){out.push({h:m[1].trim(),min:0});line=m[2]}
+    line.split(/\s*[–—]\s*|\s+-\s+|\s*,?\s*(?:그\s*)?다음(?:에|으로)?\s+/).forEach(ch=>{ch=ch.trim().replace(/[.,]$/,'');if(!ch)return;
+      const hb=ch.match(/^(.+?)\s*블록$/)||ch.match(/^블록\s+(.+)$/);if(hb){out.push({h:hb[1].trim(),min:0});return}
+      let cue='';const pm=ch.match(/\(([^)]*)\)/);if(pm){cue=pm[1].trim();ch=ch.replace(pm[0],'').trim()}
+      const ci=ch.indexOf(',');if(ci>0&&canon(ch.slice(0,ci))){cue=(ch.slice(ci+1).trim()+(cue?' / '+cue:''));ch=ch.slice(0,ci).trim()}
+      let sec=0;const mi=ch.match(/(\d+)\s*분/),se=ch.match(/(\d+)\s*초/);if(mi)sec+=+mi[1]*60;if(se)sec+=+se[1];ch=ch.replace(/\d+\s*분|\d+\s*초/g,'').trim();
+      const lr=/좌우|양쪽/.test(ch)?1:0;ch=ch.replace(/좌우|양쪽/g,'').trim();
+      // a long tail after the pose word is cue text, not part of the name
+      const tk=ch.split(/\s+/);if(canon(ch)&&tk.length>2){for(let k=1;k<tk.length;k++){const head=tk.slice(0,k).join(' '),rest=tk.slice(k).join(' ');if(canon(head)===canon(ch)&&rest.length>=8){ch=head;cue=rest+(cue?' / '+cue:'');break}}}
+      if(ch)out.push({n:ch,sec,lr,cue})})});
+  return out}
+console.assert(JSON.stringify(parseText('[후굴] 우스트라 아사나(발끝 세우고 5번) – 부장가 1분 좌우'))===JSON.stringify([{h:'후굴',min:0},{n:'우스트라 아사나',sec:0,lr:0,cue:'발끝 세우고 5번'},{n:'부장가',sec:60,lr:1,cue:''}]),'parse');
+
+// ---- example class (generic hatha 70 min, forward-fold peak) ----
+const EX=`[센터링 · 8분] 수카 아사나(호흡 관찰 3분) – 바즈라 아사나 – 파르바타 아사나 – 알다 차투랑가 – 마르자리 아사나 – 아도무카 스바나 – 발라 아사나
+[태양 경배 · 10분] 타다 아사나 – 수리야 나마스카라 A(3회, 천천히) – 수리야 나마스카라 A(3회, 호흡에 맞춰) – 타다 아사나
+[선 자세 · 15분] 웃카타 아사나 – 비라바드라 아사나 1 좌우 – 비라바드라 아사나 2 좌우 – 트리코나 아사나 좌우 – 욷티타 파르스바코나 아사나 좌우 – 프라사리타 파도타나 아사나 – 타다 아사나
+[균형 · 5분] 브륵샤 아사나 좌우 – 말라 아사나
+[후굴 · 10분] 마카라 아사나 – 부장가 아사나 – 살라바 아사나 – 발라 아사나 – 세투 반다 아사나 – 파반묵타 아사나
+[전굴 · 12분] 단다 아사나 – 자누시르사 아사나 좌우 – 파스치모타나 아사나(등 펴기, 등 말기, 완전히 숙이기) – 받다코나 아사나 – 우파비스타 코나 아사나
+[비틀기 · 4분] 알다 마첸드라 아사나 좌우 – 숩다 마첸드라 아사나 좌우
+[마무리 · 8분] 아난다 발라 아사나 – 사바 아사나 6분 – 수카 아사나(인사)`;
+const mkSeq=(id,name,text,target=70,kind='class')=>({id,name,target,kind,items:parseText(text)});
+const EXSELF=`[호흡 · 3분] 수카 아사나(코로 길게 들이쉬고 내쉬기) 2분
+[풀기 · 6분] 마르자리 아사나 1분 – 아도무카 스바나 1분 – 안자네야 아사나 좌우 45초 – 발라 아사나 1분
+[전굴 · 4분] 단다 아사나 30초 – 파스치모타나 아사나 2분 – 숩다 마첸드라 아사나 좌우 30초
+[이완] 사바 아사나 3분`;
+const C1230="[준비] 바즈라 + 파르바타 - 알다 차투랑가 – 아도무카 스바나 – 알다 차투랑가 – 수카 - 단다\n[전굴] 자누시르사 - 단다\n[비틀기, 측굴] 알다 파드마, 엄지 발가락 잡고 비틀기 – 손바닥 허벅지 옆 바닥 – 허리 감은 손 풀어 귀 옆으로 뻗기 – 시선 뻗은 손 끝 - 팔꿈치 바닥 – 뻗은 손 허리 감기 – 바닥 짚은 손 밀어 올라와 손등 무릎 위 - 단다 – 수카 – 옆으로 돌아 수카\n[전굴] 받다코나 아사나\n[측굴,후굴] 파리브르타 자누시르사 부동 – 수카 – 바즈라 – 정면 보고 바즈라\n[선자세] 욷타나 아사나1단계 – 2단계 – 파다하스타  - 욷타나 1단계 - 타다\n[선자세] 타다아사나 완성 – 타다 – 옆으로 돌아서서 타다\n[선자세] 트리코나 - 비라바드라 2 단계 - 욷티타 파르스바코나 – 트리코나 - 타다\n[이동] 타다 – 욷타나 1단계 – 2단계 – 바즈라 – 알다 차투랑가\n[중간] 아도무카 스바나 – 팔 뻗고 엉덩이만 내려 바즈라 아사나 – 엉덩이 왼쪽으로 앉히고 다리 뻗어 단다\n[후굴] 바라드바자 변형 – 후굴 – 수카 – 만두키 – 바즈라 - 타다\n[후굴] 우스트라 아사나(발끝 세우고 5번, 발등 내리고 5번)\n[이동] 알다 차투랑가 – 차투랑가 – 차투랑가 단다 - 마카라\n[후굴] 부장가(1. 어깨 아래, 2. 가슴 옆) - 알다 차투랑가 – 엉덩이 뒤로 앉혀 바즈라 - 수카 – 단다\n[이완] 양발 매트 넓이로 벌려 앉기 – 왼 다리 절반 접고, 그 위에 오른 다리 절반 접어 올림 – 상체 앞으로 숙이면서 손등 무릎 위 – 머리 아래로 떨구어 무게 느낌\n[전굴] 파스치모타나아사나 엄지발가락 잡고 등 펴기, 엄지발가락 잡고 배 홀쭉하게 만들고 등 말아 올리기, 발잡고 완전히 숙이기 - 올라와서 단다\n[어깨 풀기] 알다 파드마, 팔짱 끼고 머리 뒤로 넘겨 스트레칭\n[마무리] 누워서 파반묵타 - 뒤통수에서 깍지, 다리 모으고 구부려 당겨 왼쪽, 오른쪽으로 쓰러뜨리기 스트레칭 – 할라아사나 – 까르나피다(안되면 숩다 파스치모타나) - 숩다 단다에서 만나, 배에 힘주어서 다리 천천히 바닥으로 – 사바아사나";
+
+// ---- state ----
+const LS='yoga-v2';
+let st={seqs:[mkSeq('c1230','12월 30일 첫 수업',C1230),mkSeq('ex1','예시 · 하타 70분 (전굴 중심)',EX),mkSeq('ex2','아침 15분 개인 수련',EXSELF,15,'self')],custom:[],logs:[],set:{voice:false,bell:true,custom:[5,0,5,0]}};
+try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&Array.isArray(o.seqs))st=Object.assign(st,o)}catch(e){}
+st.set=Object.assign({voice:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.custom=st.custom||[];st.members=st.members||[];
+const C1230MIN=[6,3,6,3,4,3,2,6,2,2,4,4,2,3,3,5,2,10]; // sums to 70
+st.seqs.forEach(q=>{const hs=q.items.filter(x=>x.h!==undefined);if(q.id==='c1230'&&hs.length===C1230MIN.length&&hs.every(x=>!x.min))hs.forEach((x,k)=>x.min=C1230MIN[k])});
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){alert('저장 공간이 부족해요. 백업을 내보내 주세요.')}};
+const catOf=x=>{const id=canon(x.n);return id?PI[id].c:''};
+const keysOf=items=>items.filter(x=>!x.h).map(x=>canon(x.n)).filter(Boolean);
+// planned minutes: block minutes when set, otherwise ~45s per pose and ~15s per transition note
+const estSec=x=>x.sec?x.sec*(x.lr?2:1):canon(x.n)?45*(x.lr?2:1):15;
+function plan(q){let t=0,blocks=[],cur=null;q.items.forEach(x=>{if(x.h){cur={h:x.h,min:x.min||+(x.h.match(/(\d+)\s*분/)||[])[1]||0,est:0};blocks.push(cur)}else{const e=estSec(x);t+=e;if(cur)cur.est+=e}});
+  const set=blocks.reduce((a,b)=>a+(b.min?b.min*60:b.est),0)+(blocks.length?0:t);return {blocks,sec:blocks.length?set:t}}
+
+// ---- tabs ----
+function show(t){document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='edit'&&b.dataset.t==='seq')));scrollTo(0,0)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.t);if(b.dataset.t==='log')renderLog();if(b.dataset.t==='seq')renderSeqs();if(b.dataset.t==='note')renderNotes()});
+
+// ---- similarity (order-aware, over recognised poses) ----
+function lcs(a,b){const m=Array(b.length+1).fill(0);for(const x of a){let prev=0;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=x===b[j-1]?prev+1:Math.max(m[j],m[j-1]);prev=t}}return m[b.length]}
+const simOf=(a,b)=>a.length&&b.length?2*lcs(a,b)/(a.length+b.length):0;
+console.assert(Math.abs(simOf(['a','b','c'],['a','c','b'])-2/3)<1e-9,'lcs');
+const KIND={class:'수업',self:'개인 수련'};
+function similar(q){const me=keysOf(q.items),out=[];
+  st.logs.forEach(l=>{if(!l.keys)return;const v=simOf(me,l.keys);if(v>=.6)out.push({v,d:l.d,what:l.seqId===q.id?`이 시퀀스로 ${fmtD(l.d)} ${KIND[l.kind]||'수련'}을 했어요`:`${fmtD(l.d)} ${KIND[l.kind]||'수련'} '${l.name}'`})});
+  st.seqs.forEach(o=>{if(o===q)return;const v=simOf(me,keysOf(o.items));if(v>=.6)out.push({v,d:'',what:`저장된 시퀀스 '${o.name}'`})});
+  return out.sort((a,b)=>b.v-a.v||b.d.localeCompare(a.d)).slice(0,4)}
+const lastUse=q=>st.logs.filter(l=>l.seqId===q.id).sort((a,b)=>b.d.localeCompare(a.d))[0];
+
+// ---- list ----
+const kindOf=q=>q.kind||'class';
+function renderSeqs(){const M=st.set.mode;$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===M));
+  $('seqlist').innerHTML=st.seqs.filter(q=>kindOf(q)===M).map(q=>{const l=lastUse(q),n=q.items.filter(x=>!x.h).length,b=q.items.filter(x=>x.h).length;
+  return `<div class="card seq"><div class="grow" data-open="${q.id}" style="cursor:pointer"><h3>${esc(q.name)}</h3><div class="sub">${b?b+'블록 · ':''}${n}동작 · 약 ${Math.round(plan(q).sec/60)}분${l?` · 마지막 ${fmtD(l.d)} ${KIND[l.kind]||''}`:''}</div></div><button class="play" data-play="${q.id}" aria-label="${esc(q.name)} 시작">▶</button></div>`}).join('')||`<div class="empty">${M==='class'?'수업용':'개인 수련'} 시퀀스가 없어요</div>`}
+$('mode').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.set.mode=b.dataset.k;save();renderSeqs()});
+const newSeq=(name,items=[])=>{const self=st.set.mode==='self',q={id:'s'+Date.now(),name,target:self?20:70,kind:st.set.mode,items};st.seqs.unshift(q);save();return q};
+$('seqlist').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),p=e.target.closest('[data-play]');if(p)return startSeq(st.seqs.find(q=>q.id===p.dataset.play));if(o)openEdit(o.dataset.open)});
+$('newseq').addEventListener('click',()=>openEdit(newSeq(st.set.mode==='self'?'새 개인 수련':'새 수업').id));
+
+// ---- editor ----
+let eq=null,openIdx=-1;
+function openEdit(id){eq=st.seqs.find(q=>q.id===id);openIdx=-1;$('ename').value=eq.name;$('ekind').value=kindOf(eq);$('eplay').textContent=kindOf(eq)==='self'?'▶ 수련 시작':'▶ 수업 시작';renderEdit();show('edit')}
+function renderEdit(){const P=plan(eq),tg=(eq.target||70)*60,d=Math.round((tg-P.sec)/60);
+  $('etotal').textContent=`${eq.items.filter(x=>x.h).length}블록 · ${eq.items.filter(x=>!x.h).length}동작 · 약 ${Math.round(P.sec/60)}분 ${Math.abs(d)<=3?'✓':d>0?`(${d}분 더)`:`(${-d}분 넘침)`}`;
+  $('eitems').innerHTML=eq.items.map((x,i)=>x.h!==undefined?
+   `<li class="it hd${i===openIdx?' open':''}" data-i="${i}"><div class="top" data-tg><span class="nm"><b>${esc(x.h)}</b></span>${x.min?`<span class="chip">${x.min}분</span>`:''}</div>
+    <div class="ed"><input type="text" data-f="h" value="${esc(x.h)}" placeholder="블록 이름"><label class="f">계획<input type="number" min="0" max="90" value="${x.min||''}" data-f="min">분</label><span class="grow"></span>${mv()}</div></li>`:
+   `<li class="it${canon(x.n)?'':' tr'}" data-i="${i}"><div class="top" data-m="cue"><span class="nm"><b>${esc(x.n)}</b><small>${x.cue?esc(x.cue):'큐잉 보기 ›'}</small></span>${x.lr?'<span class="chip lr">좌우</span>':''}<span class="cueb">✨</span></div></li>`).join('')||'<li class="empty">동작이나 블록을 추가해 주세요</li>';
+  renderAdvice()}
+const mv=()=>'<button class="btn ghost sm" data-m="-1">↑</button><button class="btn ghost sm" data-m="1">↓</button><button class="btn ghost sm" data-m="x" style="color:#a44">삭제</button>';
+$('eitems').addEventListener('click',e=>{const li=e.target.closest('.it');if(!li||!li.dataset.i)return;const i=+li.dataset.i;
+  if(e.target.closest('[data-tg]')){openIdx=openIdx===i?-1:i;return renderEdit()}
+  const m=e.target.closest('[data-m]');if(!m)return;const a=eq.items;
+  if(m.dataset.m==='cue')return openCue(i);
+  if(m.dataset.m==='x'){a.splice(i,1);openIdx=-1}else{const j=i+ +m.dataset.m;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];openIdx=j}
+  save();renderEdit()});
+$('eitems').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const x=eq.items[+e.target.closest('.it').dataset.i];
+  const v=e.target.value.trim();
+  if(f==='sec')x.sec=Math.max(0,Math.min(1800,parseInt(v,10)||0));else if(f==='min')x.min=Math.max(0,Math.min(90,parseInt(v,10)||0));
+  else if(f==='lr')x.lr=e.target.checked?1:0;else if(f==='n')x.n=v||x.n;else if(f==='h')x.h=v||x.h;else x.cue=v;
+  save();if(f!=='cue')renderEdit();else renderAdvice()});
+$('ekind').addEventListener('change',()=>{eq.kind=$('ekind').value;st.set.mode=eq.kind;save();openEdit(eq.id)});
+$('ename').addEventListener('change',()=>{eq.name=$('ename').value.trim()||'이름 없는 시퀀스';save()});
+$('eback').addEventListener('click',()=>{renderSeqs();show('seq')});
+$('edel').addEventListener('click',()=>{if(!confirm(`"${eq.name}"을 삭제할까요?`))return;st.seqs=st.seqs.filter(q=>q!==eq);save();renderSeqs();show('seq')});
+$('eplay').addEventListener('click',()=>eq.items.some(x=>!x.h)&&startSeq(eq));
+$('ehead').addEventListener('click',()=>{const h=prompt('블록 이름 (예: 후굴)');if(!h)return;eq.items.push({h:h.trim(),min:0});save();renderEdit()});
+
+// ---- advice: hatha sequencing checks (a second pair of eyes, not a rulebook) ----
+const DEEP=new Set(['ustra','urdhvadhanura','dhanura','kapota','baka','vira3','ardhachandra','hala','karna','sarvanga']);
+const BACKRANK={bhujanga:1,salabha:1,setu:2,matsya:2,dhanura:3,ustra:3,urdhvadhanura:4};
+function advise(q){const a=q.items.filter(x=>!x.h).map(x=>({x,id:canon(x.n)})).filter(o=>o.id),T=[];if(!a.length)return [['tip','동작 이름을 알아볼 수 없어요. 산스크리트 이름(예: 바즈라, 단다)으로 적어 주세요']];
+  const c=a.map(o=>PI[o.id].c),ids=a.map(o=>o.id),N=a.length;
+  T.push(['center','warm'].includes(c[0])?['ok','앉아서 호흡·워밍업으로 시작해요']:['tip','처음에 수카·바즈라에서 호흡으로 센터링하면 좋아요']);
+  T.push(ids[N-1]==='sava'||ids.slice(-2).includes('sava')?['ok','사바아사나로 마무리해요']:['warn','마지막에 사바아사나를 넣어 주세요']);
+  ids.forEach((id,i)=>{if(DEEP.has(id)&&i<N*.2)T.push(['warn',`${PI[id].k}가 너무 일찍 나와요. 충분히 데운 뒤에 넣어 보세요`])});
+  let br=null;ids.forEach((id,i)=>{if(br||!(id in BACKRANK))return;const j=ids.findIndex((y,k)=>k>i&&k-i<=12&&y in BACKRANK&&BACKRANK[y]<BACKRANK[id]);if(j>0)br=[id,ids[j]]});
+  if(br)T.push(['tip',`${PI[br[0]].k}가 ${PI[br[1]].k}보다 먼저 나와요. 약한 후굴 → 강한 후굴 순서(예: 부장가 → 우스트라)가 허리에 편해요`]);
+  ids.forEach((id,i)=>{if(['ustra','dhanura','urdhvadhanura'].includes(id)&&!ids.slice(i+1,i+4).some(y=>['rest','fwd','twist'].includes(PI[y].c)||y==='vajra'))T.push(['warn',`${PI[id].k} 뒤에 바즈라·발라 아사나나 전굴로 3~5호흡 등을 풀어 주세요`])});
+  if(ids.includes('chaturdanda'))T.push(['tip','차투랑가 단다는 초보자에게 어려워요. "무릎 내리고 해도 좋아요" 큐를 준비해 두세요']);
+  const neck=[...new Set(ids.filter(y=>['hala','karna','sarvanga'].includes(y)))];if(neck.length)T.push(['tip',`${neck.map(y=>PI[y].k).join('·')}는 목 부담이 커요. 어깨 아래 담요, 대체 동작 안내, 뒤에 고개 좌우로 풀기를 권해요`]);
+  if(!c.includes('twist'))T.push(['tip','비틀기를 하나 넣으면 전굴·후굴 뒤 척추를 정리하기 좋아요']);
+  if(c.includes('back')&&!c.includes('fwd'))T.push(['tip','후굴이 있으면 전굴로 균형을 맞춰 보세요']);
+  let lv=0;for(let i=1;i<N;i++){const up=k=>['stand','bal'].includes(k)||['uttana','padahasta','prasarita','parsvottana','malasana'].includes(ids[i]);if(up(c[i])!==(['stand','bal'].includes(c[i-1])||['uttana','padahasta','prasarita','parsvottana','malasana'].includes(ids[i-1])))lv++}
+  if(lv>=5)T.push(['tip',`서기 ↔ 바닥 오르내림이 ${lv}번이에요. 묶으면 흐름이 차분해져요`]);
+  const fw=c.filter(k=>k==='fwd').length;if(fw>=3)T.push(['ok',`전굴 ${fw}개 — 선생님의 강점을 살린 구성이에요`]);
+  const P=plan(q),tg=(q.target||70)*60;T.push(Math.abs(P.sec-tg)<=180?['ok',`약 ${Math.round(P.sec/60)}분 — 목표 ${q.target||70}분에 맞아요`]:['tip',`약 ${Math.round(P.sec/60)}분이에요 (목표 ${q.target||70}분). 블록마다 '계획 분'을 적으면 더 정확해져요`]);
+  const recent=st.logs.filter(l=>l.kind==='class'&&l.items).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,3);
+  const same=[...new Set(q.items.filter(x=>x.h===undefined&&x.cue&&recent.filter(l=>l.items.some(y=>pkey(y.n)===pkey(x.n)&&y.cue===x.cue)).length>=2).map(x=>x.n))];
+  if(same.length)T.push(['tip',`최근 수업에서 2번 넘게 쓴 같은 큐예요: ${same.slice(0,4).join(', ')}${same.length>4?' 외 '+(same.length-4)+'개':''}. ✨ 버튼으로 표현을 바꿔 보세요`]);
+  const lastB=st.logs.filter(l=>l.seqId===q.id&&l.blocks).sort((a,b)=>b.d.localeCompare(a.d))[0];
+  if(lastB){const off=lastB.blocks.filter(b=>b.plan&&Math.abs(b.act-b.plan)>=3).map(b=>`${b.h} ${b.act>b.plan?'+':''}${Math.round(b.act-b.plan)}분`);if(off.length)T.unshift(['tip',`지난 ${fmtD(lastB.d)} 수업 시간 차이: ${off.join(', ')}`])}
+  const unk=q.items.filter(x=>!x.h&&!canon(x.n)).length;if(unk)T.push(['ok',`이동·큐 ${unk}개는 동작 점검에서 빼고 봤어요`]);
+  return T}
+const ICON={ok:'✅',tip:'💡',warn:'⚠️'};
+const pkey=n=>canon(n)||norm(n);
+function cueBook(){const M={};const add=(x,d,src)=>{if(x.h!==undefined||!x.cue)return;const k=pkey(x.n),e=M[k]||(M[k]={name:canon(x.n)?PI[canon(x.n)].k:x.n,c:{}}),c=e.c[x.cue]||(e.c[x.cue]={t:x.cue,uses:[],src:new Set()});if(d)c.uses.push(d);if(src)c.src.add(src)};
+  st.seqs.forEach(q=>q.items.forEach(x=>add(x,'',q.name)));st.logs.forEach(l=>l.kind==='class'&&(l.items||[]).forEach(x=>add(x,l.d,'')));return M}
+const useTxt=c=>[c.src.size?`📋 '${[...c.src].join("', '")}' 시퀀스에 적어 둔 큐`:'',c.uses.length?`✅ 수업에서 ${c.uses.length}번 씀 (최근 ${fmtD(c.uses.slice().sort().pop())})`:''].filter(Boolean).map(esc).join('<br>');
+function renderAdvice(){const T=advise(eq),S=similar(eq);
+  $('advice').innerHTML=(S.length?`<div class="sim"><b>🔁 예전에 한 것과 비슷해요</b>${S.map(x=>`<div>${esc(x.what)} · <b>${Math.round(x.v*100)}%</b></div>`).join('')}</div>`:'')+T.map(([k,m])=>`<div class="adv ${k}">${ICON[k]} ${esc(m)}</div>`).join('')}
+const asText=q=>q.items.map(x=>x.h!==undefined?`\n[${x.h}]${x.min?` ${x.min}분`:''}`:`- ${x.n}${x.lr?' (좌우)':''}${x.sec?' '+mmss(x.sec):''}${x.cue?' — '+x.cue:''}`).join('\n').trim();
+async function copy(t,btn,label){try{await navigator.clipboard.writeText(t);btn.textContent='✅ 복사됐어요 — Claude 앱에 붙여 넣으세요'}catch(e){prompt('아래 글을 복사해서 Claude에게 보내세요',t)}setTimeout(()=>btn.textContent=label,3000)}
+const ME='저는 5년째 수련 중인 하타 요가 강사이고, 수업은 보통 70분이에요. 후굴보다 전굴이 강점이에요.';
+$('eask').addEventListener('click',()=>copy(`${ME}\n아래 시퀀스 "${eq.name}"의 흐름, 반대 자세, 시간 배분, 초보 회원을 위한 대체 동작과 큐잉을 조언해 주세요.\n\n${asText(eq)}`,$('eask'),'🤖 Claude에게 물어보기'));
+function openSum(q){const B=[];let cur=null,t=0;q.items.forEach(x=>{if(x.h!==undefined){cur={h:x.h,min:x.min||0,p:[]};B.push(cur)}else{if(!cur){cur={h:'',min:0,p:[]};B.push(cur)}cur.p.push(x)}});
+  $('sbody').innerHTML=`<h2 style="margin:0">${esc(q.name)}</h2><div class="sub" style="margin-bottom:14px">목표 ${q.target||70}분 · 계획 약 ${Math.round(plan(q).sec/60)}분 · ${B.filter(b=>b.h).length}블록</div><div class="cols">`+
+   B.map(b=>{const a=t;t+=b.min;return `<div class="blk"><b>${esc(b.h||'시작')}</b>${b.min?` <small>${b.min}분 (${a}–${t}분)</small>`:''}<div>${b.p.map(x=>`${esc(x.n)}${x.lr?' <small>(좌우)</small>':''}${x.cue?` <small>— ${esc(x.cue)}</small>`:''}`).join(' → ')}</div></div>`}).join('')+'</div>';
+  $('sum').classList.add('on');scrollTo(0,0)}
+$('esum').addEventListener('click',()=>openSum(eq));
+$('sclose').addEventListener('click',()=>$('sum').classList.remove('on'));
+$('sprint').addEventListener('click',()=>print());
+
+// ---- add poses ----
+$('pnames').innerHTML=LIB.map(p=>`<option value="${esc(p.k)}">`).join('');
+function renderPick(){const q=norm($('pq').value);
+  $('plist').innerHTML=LIB.filter(p=>!q||[p.k,...p.al].some(a=>norm(a).includes(q))).map(p=>`<button data-p="${p.id}"><b>${esc(p.k)}</b><small class="grow">${esc(p.al.slice(0,2).join(' · '))}</small></button>`).join('')}
+$('eadd').addEventListener('click',()=>{$('pq').value='';$('pcustom').value='';renderPick();$('pick').classList.add('on')});
+$('pq').addEventListener('input',renderPick);
+$('pclose').addEventListener('click',()=>$('pick').classList.remove('on'));
+const addItem=n=>{eq.items.push({n,sec:0,lr:0,cue:''});save();openIdx=-1;renderEdit();$('pick').classList.remove('on')};
+$('plist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)addItem(PI[b.dataset.p].k)});
+$('padd').addEventListener('click',()=>{const k=$('pcustom').value.trim();if(k)addItem(k)});
+
+// ---- speak or paste a sequence ----
+let txtMode='new',rec=null;
+function openTxt(mode){txtMode=mode;$('ttitle').textContent=mode==='new'?'🎤 말·글로 만들기':'🎤 말·글로 동작 추가';$('tname').style.display=mode==='new'?'block':'none';$('tname').value='';$('ttext').value='';$('tmsg').textContent='';$('txt').classList.add('on')}
+$('newtext').addEventListener('click',()=>openTxt('new'));
+$('etext').addEventListener('click',()=>openTxt('add'));
+$('tclose').addEventListener('click',()=>{if(rec)rec.stop();$('txt').classList.remove('on')});
+$('tgo').addEventListener('click',()=>{if(rec)rec.stop();const items=parseText($('ttext').value);if(!items.length){$('tmsg').textContent='알아들은 동작이 없어요.';return}
+  if(txtMode==='new'){const q=newSeq($('tname').value.trim()||`${fmtD(key(new Date()))} ${st.set.mode==='self'?'수련':'수업'}`,items);$('txt').classList.remove('on');openEdit(q.id)}
+  else{eq.items.push(...items);save();$('txt').classList.remove('on');renderEdit()}});
+$('tmic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const KB='키보드의 🎤(받아쓰기)를 눌러 말해 주세요. 글로 적히면 "시퀀스로 만들기"를 누르면 돼요.';
+  if(!SR||!isSecureContext){$('tmsg').textContent=(isSecureContext?'이 브라우저는 음성 인식을 지원하지 않아요. ':'이 주소(https 아님)에서는 마이크를 쓸 수 없어요. ')+KB;$('ttext').focus();return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang='ko-KR';rec.continuous=true;rec.interimResults=false;const base=$('ttext').value;let said='';
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)said+=(said?', ':'')+e.results[i][0].transcript.trim();$('ttext').value=(base?base+'\n':'')+said};
+  rec.onerror=e=>{$('tmsg').textContent=(e.error==='not-allowed'?'마이크 사용이 허용되지 않았어요. ':'음성 인식이 멈췄어요. ')+KB};
+  let heard=false;rec.onstart=()=>heard=true;setTimeout(()=>{if(!heard&&rec){try{rec.abort()}catch(x){}$('tmsg').textContent='음성 인식이 시작되지 않았어요. '+KB;$('ttext').focus()}},4000);
+  rec.onend=()=>{rec=null;$('tmic').textContent='🎤 말하기'};
+  try{rec.start();$('tmic').textContent='⏹ 그만 말하기';$('tmsg').textContent='듣고 있어요… "준비 블록, 바즈라 다음 파르바타"'}catch(x){rec=null}});
+$('tclaude').addEventListener('click',()=>copy(`${ME}\n70분 하타 수업 시퀀스를 짜 주세요. 아래 형식으로만 답해 주세요 (제 앱에 그대로 붙여 넣을 거예요).\n[블록 이름 · N분] 동작 – 동작(큐잉) – 동작 좌우\n동작 이름은 산스크리트식 한글(예: 바즈라 아사나, 아도무카 스바나, 파스치모타나 아사나)로 써 주세요.`+(eq&&$('txt').classList.contains('on')&&txtMode==='add'?`\n참고로 지금 시퀀스는 이래요:\n${asText(eq)}`:''),$('tclaude'),'🤖 Claude에게 70분 수업 짜 달라고 하기 (복사)'));
+
+// ---- default cues per pose: [간결한 지시형, 부드러운 이미지형, 초보자용 쉬운 말] ----
+const CUE3={
+vajra:['무릎을 모아 꿇고 앉아 엉덩이를 발뒤꿈치 위에 둡니다. 척추를 세우고 손은 허벅지 위에.','무릎을 꿇고 앉아 몸을 발뒤꿈치 위에 내려놓아요. 정수리는 하늘로, 뿌리는 땅으로 내려가는 나무처럼 앉아 봅니다.','무릎 꿇고 엉덩이를 발 위에 앉혀요. 무릎이나 발등이 아프면 엉덩이 밑에 담요를 끼워도 괜찮아요.'],
+sukha:['양반다리로 앉아 좌골을 바닥에 내리고 척추를 길게 세웁니다. 손은 무릎 위, 어깨는 내립니다.','편안하게 다리를 엇갈려 앉아요. 엉덩이는 바닥에 뿌리내리고, 정수리는 실에 매달린 듯 가볍게 떠오릅니다.','편하게 책상다리로 앉아요. 허리가 굽으면 엉덩이 밑에 담요를 접어 깔면 훨씬 편해져요.'],
+danda:['다리를 앞으로 뻗어 모으고 앉습니다. 손바닥은 엉덩이 옆 바닥, 발끝은 몸 쪽으로 당기고 가슴을 세웁니다.','두 다리를 길게 뻗고 앉아 몸을 곧은 막대처럼 세워요. 발끝부터 정수리까지 한 줄로 길어집니다.','다리를 앞으로 쭉 펴고 앉아요. 허리가 뒤로 무너지면 무릎을 살짝 굽혀도 괜찮아요.'],
+parvata:['깍지 낀 손바닥을 뒤집어 머리 위로 뻗습니다. 팔을 귀 옆에 두고 옆구리를 길게 늘입니다.','손을 깍지 껴 하늘로 밀어 올려요. 몸이 하나의 산봉우리가 되어 위로 높이 솟아오릅니다.','손을 깍지 끼고 위로 쭉 뻗어요. 어깨가 귀에 붙지 않게 힘을 빼고, 팔꿈치는 조금 굽어도 괜찮아요.'],
+table:['손은 어깨 아래, 무릎은 골반 아래에 둡니다. 등은 평평하게, 시선은 손 사이 바닥.','네 발로 단단한 테이블을 만들어요. 등 위에 물컵을 올려도 쏟아지지 않을 만큼 평평하게.','손과 무릎을 바닥에 대고 엎드려요. 무릎이 아프면 담요를 깔아 주세요.'],
+marjari:['들숨에 가슴을 열고 꼬리뼈를 들고, 날숨에 등을 둥글게 말고 배꼽을 당깁니다.','숨을 마시며 기지개 켜는 고양이처럼 등을 늘이고, 내쉬며 웅크린 고양이처럼 등을 둥글게 말아요.','숨 들이쉴 때 배를 내리고 고개를 들고, 내쉴 때 등을 동그랗게 말아요. 천천히 숨에 맞춰 움직여요.'],
+adho:['손으로 바닥을 밀어 엉덩이를 위로 보냅니다. 팔과 등을 한 줄로 늘이고 발뒤꿈치는 바닥 쪽으로.','몸으로 뒤집힌 V자를 만들어요. 손끝에서 꼬리뼈까지 길게 이어지는 산의 비탈을 느껴 봅니다.','손으로 바닥을 밀고 엉덩이를 천장으로 올려요. 등이 굽으면 무릎을 편하게 굽혀도 좋아요.'],
+suryaA:['들숨에 팔을 위로, 날숨에 전굴, 들숨에 반쯤 들고, 날숨에 차투랑가를 거쳐 다운독으로 갑니다.','해를 맞이하듯 팔을 열어 올리고, 숨의 파도를 따라 몸이 접혔다 펼쳐지기를 반복해요.','숨 한 번에 동작 하나씩, 천천히 따라오세요. 힘들면 무릎을 내리고 해도 괜찮아요.'],
+suryaB:['들숨에 의자 자세, 날숨에 전굴, 차투랑가를 지나 전사 1 자세로 이어갑니다. 반대쪽도 같은 흐름으로.','몸에 열이 차오르는 흐름이에요. 숨을 길게 이어 한 동작씩 물 흐르듯 연결합니다.','순서가 길지만 숨만 놓치지 않으면 돼요. 숨이 차면 언제든 아기 자세로 쉬어도 좋아요.'],
+tada:['발을 모아 서서 무게를 발바닥 전체에 고르게 둡니다. 허벅지를 세우고 꼬리뼈는 아래로, 정수리는 위로.','두 발로 땅에 뿌리를 내리고 산처럼 고요하게 서요. 숨이 몸 가운데를 따라 위아래로 흐릅니다.','발을 골반 너비로 두고 편하게 서요. 무릎은 잠그지 말고 살짝 풀어 둡니다.'],
+uttana:['날숨에 고관절부터 접어 상체를 숙입니다. 머리와 목은 힘을 빼고 아래로.','몸을 반으로 접어 위쪽 몸이 폭포처럼 아래로 흘러내려요. 머리의 무게에 맡겨 봅니다.','서서 앞으로 숙여요. 허벅지 뒤가 당기면 무릎을 충분히 굽혀도 괜찮아요.'],
+padahasta:['전굴에서 손바닥을 발바닥 아래에 넣습니다. 발가락이 손목에 닿게 하고 팔꿈치를 옆으로 벌립니다.','손을 발 아래 깔고 서로 기대어요. 손과 발이 하나로 이어진 고리가 됩니다.','앞으로 숙여 손을 발 밑에 넣어요. 손이 안 닿으면 무릎을 굽히거나 발목을 잡아도 돼요.'],
+prasarita:['다리를 넓게 벌리고 발끝은 안쪽으로. 날숨에 고관절부터 숙여 손을 바닥에, 정수리는 바닥 쪽으로.','넓게 선 두 다리가 큰 문이 되고, 상체가 그 사이로 천천히 내려가요.','다리를 넓게 벌리고 손을 바닥이나 블록에 짚으며 숙여요. 머리가 바닥에 안 닿아도 괜찮아요.'],
+parsvottana:['한 발 앞, 한 발 뒤로 서서 골반을 정면으로 맞춥니다. 척추를 늘인 채 앞다리 위로 숙입니다.','앞다리를 따라 몸이 길게 내려가며 지붕의 경사처럼 비스듬히 늘어나요.','발을 앞뒤로 두고 앞다리 쪽으로 숙여요. 손은 앞발 양옆 블록에 두면 편해요.'],
+utkata:['발을 모으고 무릎을 굽혀 엉덩이를 뒤로 보냅니다. 팔은 귀 옆으로 뻗고 체중은 뒤꿈치에.','보이지 않는 의자에 걸터앉듯 엉덩이를 내려요. 다리에 불이 붙는 열감을 그대로 느껴 봅니다.','의자에 앉듯 무릎을 굽혀요. 무릎이 발끝 앞으로 많이 나가지 않게 엉덩이를 뒤로 빼 주세요.'],
+trikona:['다리를 넓게 벌려 앞발은 정면, 뒷발은 살짝 안으로. 앞으로 길게 뻗은 뒤 손을 정강이로 내리고 반대 팔은 위로.','두 팔을 한 줄로 펼쳐 몸으로 커다란 삼각형을 그려요. 가슴은 옆벽을 향해 활짝 열립니다.','다리를 벌리고 한 손은 정강이나 블록, 다른 손은 위로 올려요. 바닥까지 내려가지 않아도 돼요.'],
+parsvakona:['앞무릎을 90도로 굽히고 팔뚝을 허벅지 위에. 반대 팔은 귀 옆으로 뻗어 뒤꿈치부터 손끝까지 한 줄로.','뒷발 바깥날부터 위쪽 손끝까지 긴 사선을 그어요. 옆구리가 활처럼 길게 펼쳐집니다.','앞무릎을 굽히고 팔꿈치를 허벅지에 얹어요. 위 팔은 편한 만큼만 올리면 돼요.'],
+vira1:['한 발을 뒤로 보내 뒷발을 45도로 둡니다. 앞무릎을 굽히고 골반을 정면으로, 팔은 위로.','단단한 하체 위로 상체가 하늘을 향해 솟아올라요. 전사의 결심처럼 가슴을 세웁니다.','발을 앞뒤로 벌리고 앞무릎을 굽혀요. 균형이 어려우면 두 발 간격을 옆으로 조금 넓혀요.'],
+vira2:['다리를 넓게 벌리고 앞무릎을 발목 위로 굽힙니다. 팔은 어깨 높이로 뻗고 시선은 앞손 끝.','양팔이 앞뒤로 끝없이 뻗어 나가고, 몸은 그 가운데 굳건히 서 있어요.','다리를 넓게 벌리고 앞무릎을 굽혀 팔을 옆으로 펼쳐요. 팔이 무거우면 잠시 허리에 둬도 돼요.'],
+vira3:['한 다리로 서서 상체를 앞으로, 뒷다리를 뒤로 뻗어 바닥과 수평으로. 골반은 바닥을 향합니다.','몸이 날아가는 화살처럼 앞뒤로 길게 뻗어요. 서 있는 다리는 단단한 뿌리입니다.','한 다리로 서서 앞으로 기울여요. 손을 블록이나 벽에 짚고 해도 괜찮아요.'],
+anjaneya:['앞발 사이로 내딛고 뒷무릎을 바닥에 내립니다. 골반을 앞으로 보내고 팔은 위로.','뒷다리 앞쪽부터 배까지 한 줄로 길게 열려요. 골반이 천천히 앞으로 녹아내립니다.','한 발 앞, 뒷무릎은 바닥에 대요. 무릎 밑에 담요를 깔고 손은 앞무릎에 둬도 좋아요.'],
+vrksa:['한 발로 서서 반대 발바닥을 허벅지 안쪽이나 종아리에 댑니다. 무릎 위 관절은 피하고 손은 가슴 앞.','서 있는 발은 깊은 뿌리, 팔은 하늘로 뻗는 가지예요. 흔들려도 나무처럼 다시 중심을 찾아요.','한 발로 서서 다른 발을 발목이나 종아리에 대요. 발끝을 바닥에 둔 채 해도 충분해요.'],
+garuda:['무릎을 굽혀 한 다리를 반대 다리에 감고, 팔도 반대로 감아 팔꿈치를 어깨 높이로 듭니다.','몸을 안으로 감아 모으며 날개를 접은 독수리처럼 중심을 한 점에 모아요.','다리만 엇갈려 꼬아도 충분해요. 발끝을 바닥에 둔 채 균형을 잡아 봅니다.'],
+ardhachandra:['손을 앞발 바깥 바닥에 두고 뒷다리를 수평으로 들어 올립니다. 골반과 가슴을 옆으로 열고 위 팔은 하늘로.','바닥에 둔 손과 발 위로 몸이 반달처럼 옆으로 떠올라요.','아래 손을 블록에 짚으면 훨씬 편해요. 등을 벽에 기대고 연습해도 좋아요.'],
+baka:['쪼그려 앉아 손을 어깨너비로 짚고, 무릎을 위팔 뒤쪽에 얹습니다. 체중을 앞으로 옮겨 발을 띄웁니다.','시선을 앞에 두고 몸이 앞으로 기울면 발이 깃털처럼 가볍게 떠올라요.','발끝만 살짝 들어 보는 것도 충분해요. 얼굴 앞에 담요나 쿠션을 두면 안심이 돼요.'],
+malasana:['발을 골반보다 넓게 두고 깊이 쪼그려 앉습니다. 손을 가슴 앞에 모으고 팔꿈치로 무릎 안쪽을 밉니다.','엉덩이가 땅으로 무겁게 내려가고 가슴은 위로 피어올라요.','뒤꿈치가 뜨면 발 밑에 접은 담요를 깔아요. 엉덩이 밑에 블록을 둬도 좋아요.'],
+plank:['손은 어깨 아래, 다리는 뒤로 뻗어 머리부터 발뒤꿈치까지 일직선. 배꼽을 당겨 허리가 처지지 않게.','몸 전체가 단단한 판자 한 장이 돼요. 손바닥으로 바닥을 밀어 내며 길게 버팁니다.','손과 발로 몸을 일자로 버텨요. 힘들면 무릎을 바닥에 내려도 같은 효과가 있어요.'],
+chaturdanda:['플랭크에서 팔꿈치를 몸 옆에 붙인 채 굽혀 몸을 바닥 가까이 내립니다. 어깨는 팔꿈치 높이까지만.','몸을 곧은 판자 그대로 천천히 바닥 가까이 내려놓아요. 팔꿈치는 몸 옆에 꼭 붙입니다.','무릎을 바닥에 내리고 해도 좋아요. 가슴부터 천천히 내려가면 어깨가 안전해요.'],
+nava:['앉아서 무릎을 굽혀 발을 띄웁니다. 등을 곧게 세우고 팔은 앞으로, 가능하면 다리를 폅니다.','좌골 위에서 몸이 배처럼 균형을 잡고 떠 있어요. 가슴은 돛처럼 높이 세웁니다.','무릎을 굽힌 채 손으로 허벅지 뒤를 잡아도 좋아요. 발끝을 바닥에 둬도 충분해요.'],
+makara:['엎드려 팔을 포개고 이마를 팔 위에 둡니다. 다리는 편하게 벌리고 배로 호흡합니다.','강가에 엎드려 쉬는 악어처럼 몸 전체를 바닥에 맡겨요. 숨이 배를 바닥으로 부드럽게 밀어냅니다.','엎드려서 팔 위에 이마를 대고 쉬어요. 발뒤꿈치는 바깥으로 툭 떨어뜨려도 돼요.'],
+bhujanga:['엎드려 손을 가슴 옆에 둡니다. 들숨에 등 힘으로 가슴을 들어 올리고 팔꿈치는 몸 옆에.','머리를 든 코브라처럼 가슴이 천천히 앞으로, 위로 피어나요.','손으로 밀지 말고 등 힘으로 가슴만 살짝 들어요. 허리가 아프면 조금만 들어도 충분해요.'],
+salabha:['엎드려 팔을 몸 옆에 둡니다. 들숨에 가슴과 다리를 함께 들고 시선은 바닥 앞쪽.','몸이 바닥 위로 날아오르는 메뚜기처럼 앞뒤로 길게 떠올라요.','가슴이나 다리 중 한쪽만 들어도 괜찮아요. 목은 길게, 턱은 살짝 당겨요.'],
+setu:['누워서 무릎을 세우고 발은 골반 너비로. 들숨에 발로 바닥을 밀어 엉덩이를 들어 올립니다.','발과 어깨가 기둥이 되어 몸이 강 위의 다리처럼 둥글게 이어져요.','엉덩이를 편한 만큼만 들어요. 엉덩이 밑에 블록을 끼우면 쉬면서 할 수 있어요.'],
+dhanura:['엎드려 무릎을 굽혀 손으로 발목을 잡습니다. 들숨에 발로 손을 밀어 가슴과 허벅지를 듭니다.','몸이 시위를 당긴 활처럼 팽팽하게 휘어져요. 발로 차는 힘이 가슴을 끌어올립니다.','발목이 안 잡히면 한쪽씩 하거나 스트랩을 써요. 허리가 불편하면 바로 내려오세요.'],
+ustra:['무릎을 골반 너비로 세우고 손을 허리에. 골반을 앞으로 밀며 가슴을 들어 손을 발뒤꿈치로 가져갑니다.','가슴이 하늘을 향해 활짝 열리고, 몸의 앞쪽 전체가 커다란 곡선이 돼요.','손은 허리에 둔 채 가슴만 들어도 충분해요. 발끝을 세우면 발뒤꿈치가 가까워져요.'],
+urdhvadhanura:['누워서 손을 귀 옆에 짚고 발은 골반 너비로. 손과 발로 바닥을 밀어 몸 전체를 들어 올립니다.','손과 발이 땅을 밀어 몸이 하늘로 솟은 무지개 다리가 돼요.','먼저 브릿지 자세로 충분히 준비해요. 정수리를 바닥에 댄 채 멈춰도 괜찮아요.'],
+matsya:['누워 손을 엉덩이 밑에 두고 팔꿈치로 바닥을 밀어 가슴을 듭니다. 정수리를 가볍게 바닥에.','가슴이 물 위로 떠오르는 물고기처럼 둥글게 열려요.','목이 불편하면 등 밑에 블록이나 접은 담요를 대고 기대요. 머리는 바닥에 둬도 돼요.'],
+bharadvaja:['무릎을 굽혀 두 발을 한쪽 엉덩이 옆에 둡니다. 들숨에 척추를 세우고 날숨에 반대쪽으로 비틉니다.','척추를 나선 계단처럼 아래부터 한 칸씩 돌려 올려요.','엉덩이 밑에 담요를 깔면 바로 앉기 쉬워요. 비틀기는 숨 내쉴 때만 조금씩 해요.'],
+ardhamatsy:['한 다리를 접어 반대 엉덩이 옆에, 다른 발은 무릎 바깥 바닥에. 들숨에 세우고 날숨에 무릎 쪽으로 비틉니다.','들숨에 키가 자라고, 날숨에 몸이 수건을 짜듯 부드럽게 돌아가요.','아래 다리는 펴도 괜찮아요. 팔로 무릎을 감싸 안고 편한 만큼만 돌아요.'],
+suptamatsy:['누워서 무릎을 가슴으로 당긴 뒤 한쪽으로 넘깁니다. 팔은 옆으로 펼치고 시선은 반대쪽.','무릎이 한쪽으로 쓰러지고 어깨는 바닥에 녹아요. 등 전체가 부드럽게 짜집니다.','무릎 사이나 아래에 쿠션을 두면 편해요. 반대쪽 어깨가 떠도 괜찮아요.'],
+parivjanu:['다리를 넓게 벌려 한 발을 안쪽으로 접습니다. 뻗은 다리 쪽으로 옆구리를 기울이고 위 팔을 귀 옆으로 뻗습니다.','한쪽 옆구리가 초승달처럼 길게 늘어나고, 가슴은 천장을 향해 돌아가요.','손은 다리 위 편한 곳에 두고 조금만 기울여요. 위 팔은 머리 뒤에 둬도 좋아요.'],
+janu:['한 다리는 펴고, 다른 발바닥은 허벅지 안쪽에. 들숨에 세우고 날숨에 뻗은 다리 위로 숙입니다.','배꼽이 뻗은 다리 위로 다가가며 몸이 한 겹씩 접혀 내려가요.','허리가 굽으면 엉덩이 밑에 담요를 깔고, 뻗은 무릎을 조금 굽혀도 괜찮아요.'],
+paschi:['다리를 뻗고 앉아 들숨에 척추를 늘이고, 날숨에 고관절부터 숙여 손으로 발이나 정강이를 잡습니다.','몸의 뒷면 전체가 머리부터 발뒤꿈치까지 길게 펼쳐져요. 숨마다 조금씩 더 내려놓습니다.','무릎을 굽히고 배를 허벅지에 붙이는 쪽을 먼저 해요. 손은 닿는 곳 어디든 괜찮아요.'],
+upavistha:['다리를 넓게 벌려 앉아 무릎과 발끝은 천장으로. 손을 앞으로 걸어 나가며 고관절부터 숙입니다.','넓게 펼친 다리 사이로 몸이 앞으로 흘러가요. 바닥이 천천히 가까워집니다.','엉덩이 밑에 담요를 깔고 손은 앞쪽 바닥에 짚어요. 조금만 숙여도 충분히 늘어나요.'],
+suptapaschi:['누워서 두 다리를 천장으로 뻗습니다. 손으로 다리 뒤를 잡고 가슴 쪽으로 당깁니다.','누운 채 다리를 하늘로 뻗어요. 등은 바닥에 편히 기댄 채 다리 뒤쪽만 길어집니다.','손이 안 닿으면 스트랩이나 수건을 발에 걸어 잡아요. 무릎은 굽혀도 돼요.'],
+baddha:['발바닥을 마주 대고 앉아 손으로 발을 감쌉니다. 척추를 세우고 무릎은 바닥 쪽으로 자연스럽게.','무릎이 나비 날개처럼 양옆으로 내려앉아요. 골반이 부드럽게 열립니다.','무릎이 높으면 무릎 밑에 블록이나 쿠션을 받쳐요. 발을 몸에서 조금 멀리 두면 편해요.'],
+ardhapadma:['한 발을 반대 허벅지 위 고관절 쪽에 올리고, 다른 발은 아래 무릎 밑에. 척추를 세웁니다.','반쯤 핀 연꽃처럼 다리를 포개고 고요하게 앉아요.','무릎이 아프면 발을 허벅지가 아니라 종아리 위에 올려요. 편한 책상다리도 괜찮아요.'],
+manduki:['무릎을 넓게 벌리고 발목은 무릎과 일직선. 팔뚝을 바닥에 대고 엉덩이를 천천히 뒤로 보냅니다.','엎드린 개구리처럼 골반 안쪽이 넓게 열려요. 숨과 함께 조금씩 뒤로 내려앉습니다.','무릎 밑에 담요를 깔고 편한 만큼만 벌려요. 당김이 세면 엉덩이를 앞으로 옮겨요.'],
+gomukha:['한 무릎을 다른 무릎 위에 포개고 앉습니다. 위 팔은 위에서, 아래 팔은 아래에서 등 뒤로 손을 맞잡습니다.','포갠 무릎과 등 뒤로 맞잡은 손이 몸을 단정하게 감싸요.','손이 안 닿으면 수건을 잡고 해요. 다리는 책상다리로 바꿔도 괜찮아요.'],
+kapota:['앞무릎을 손목 뒤에 두고 정강이를 앞쪽으로, 뒷다리는 길게 뒤로 뻗습니다. 골반을 정면으로 맞춥니다.','앞다리 위로 몸이 비둘기처럼 내려앉고, 엉덩이 깊은 곳이 천천히 풀려요.','앞 엉덩이 밑에 담요를 받쳐 골반을 평평하게 해요. 무릎이 아프면 누워서 하는 실 꿰기 자세로 바꿔요.'],
+hala:['어깨 아래 담요를 깔고 누워 다리를 머리 위로 넘깁니다. 발끝을 바닥에, 손으로 등을 받칩니다.','다리가 머리 너머로 넘어가 몸이 쟁기처럼 둥글게 접혀요.','발이 바닥에 안 닿으면 의자나 블록에 올려요. 목이 불편하면 바로 내려오고 고개는 돌리지 않아요.'],
+karna:['할라 자세에서 무릎을 굽혀 귀 옆 바닥으로 내립니다. 팔로 다리 뒤를 감쌉니다.','무릎이 귀를 살며시 덮어 바깥 소리가 멀어져요. 안쪽 숨소리에 귀 기울입니다.','목에 무게가 실리면 하지 않아도 돼요. 숩다 파스치모타나로 대신해도 충분해요.'],
+sarvanga:['어깨 아래 담요를 깔고, 손으로 등을 받쳐 다리를 천장으로 곧게 들어 올립니다. 고개는 돌리지 않습니다.','몸이 어깨 위에 곧게 선 촛불처럼 하늘을 향해 솟아요.','벽에 다리를 기대고 엉덩이만 들어도 충분해요. 목이 불편하면 바로 내려와요.'],
+pavana:['누워서 두 무릎을 가슴으로 끌어안습니다. 날숨에 더 당기고 허리를 바닥에 내려놓습니다.','무릎을 안아 몸을 작은 공처럼 말아요. 숨이 배를 부드럽게 마사지합니다.','누워서 무릎을 안고 편하게 좌우로 흔들어도 좋아요.'],
+ananda:['누워서 무릎을 겨드랑이 쪽으로 벌리고 발바닥을 천장으로. 손으로 발바닥이나 발목을 잡습니다.','발을 잡고 노는 아기처럼 몸을 가볍게 흔들어 봐요. 엉치가 바닥에 내려앉습니다.','발이 안 잡히면 정강이나 무릎 뒤를 잡아요. 좌우로 살살 흔들어도 좋아요.'],
+bala:['무릎을 꿇고 앉아 상체를 앞으로 숙여 이마를 바닥에. 팔은 앞으로 뻗거나 몸 옆에 둡니다.','몸을 작게 웅크려 바닥에 기대요. 숨이 등 뒤를 넓게 채우는 걸 느껴 봅니다.','무릎을 넓게 벌리면 배가 편해요. 이마 밑에 주먹이나 쿠션을 받쳐도 좋아요.'],
+suptadanda:['누워서 다리를 모아 뻗고 발끝은 몸 쪽으로. 팔은 몸 옆, 허리는 바닥에 가깝게.','바닥 위에 몸이 곧은 막대처럼 길게 누워요. 발뒤꿈치부터 정수리까지 한 줄이 됩니다.','편하게 누워 다리를 뻗어요. 허리가 뜨면 무릎을 세워도 괜찮아요.'],
+sava:['등을 대고 누워 다리와 팔을 편하게 벌립니다. 손바닥은 위로, 눈을 감고 호흡을 자연스럽게 둡니다.','몸이 바닥에 스며들듯 무거워져요. 아무것도 하지 않고 그저 머물러요.','편하게 누워 쉬어요. 허리가 불편하면 무릎 밑에 담요를 말아 받쳐요.']
+};
+console.assert(LIB.every(p=>CUE3[p.id]&&CUE3[p.id].length===3),'every pose has 3 default cues');
+
+// ---- cue phrasing dictionary ----
+const CUES=[
+ [['벌려 앉아줍니다','벌려 앉아 줍니다','벌려 앉기','벌리고 앉습니다'],['열고 편안히 앉아요','넓게 두고 자리를 잡아요','벌린 채 엉덩이를 매트에 내려놓아요']],
+ [['앉아줍니다','앉아 줍니다','앉습니다'],['앉아요','자리를 잡아요','편안하게 앉아 볼게요','엉덩이를 매트에 내려놓아요']],
+ [['매트 넓이로','매트 너비로'],['매트 너비만큼','매트 양 끝에 맞춰','골반보다 넓게']],
+ [['접어 올립니다','접어 올림','접어 올려줍니다'],['포개어 올려요','그 위에 겹쳐 놓아요','살포시 얹어 줍니다']],
+ [['절반 접고'],['반쯤 구부리고','무릎을 굽혀 안쪽으로 데려오고','접어서 몸 앞에 두고']],
+ [['숙이면서','숙이며'],['앞으로 기울이며','고관절부터 접어 내려가며','가슴을 앞으로 보내며','천천히 접으며']],
+ [['떨구어','떨궈'],['툭 내려놓아','힘을 빼고 늘어뜨려','중력에 맡겨']],
+ [['무게를 느껴봅니다','무게를 느껴 봅니다','무게 느낌'],['무게에 몸을 맡겨 봅니다','묵직함을 그대로 느껴요','그 무게로 목 뒤를 늘려 봅니다','무게를 따라 조금 더 내려놓아요']],
+ [['느껴봅니다','느껴 봅니다'],['알아차려 봅니다','관찰해 봅니다','머물러 느껴요']],
+ [['들이마시며','들이쉬며','마시면서'],['숨을 채우며','마시는 숨에','들숨에']],
+ [['내쉬며','내쉬면서','뱉으며'],['숨을 비우며','내쉬는 숨에','날숨에','후— 내보내며']],
+ [['펴줍니다','펴 줍니다','펴주세요','등 펴기'],['길게 늘여요','쭉 뻗어 줍니다','멀리 보내요']],
+ [['들어 올립니다','들어올립니다'],['위로 띄워요','천장 쪽으로 보내요','가볍게 올려 봅니다']],
+ [['내려놓습니다','내려줍니다'],['바닥에 맡겨요','살며시 내려요','툭 내려놓아요']],
+ [['척추를 길게'],['등을 길게 세우고','정수리를 위로 밀어 올리듯','꼬리뼈부터 정수리까지 길게']],
+ [['어깨 힘을 빼고','어깨에 힘을 빼고'],['어깨를 귀에서 멀리 두고','어깨를 툭 떨어뜨리고','어깨를 부드럽게 내려놓고']],
+ [['호흡을 이어갑니다','호흡을 이어가세요'],['숨을 고르게 이어가요','편안한 호흡을 유지해요','숨이 멈추지 않게 흘려보내요']],
+ [['머물러 봅니다','머뭅니다','머물러 줍니다'],['잠시 그대로 있어요','이 자리에서 몇 호흡 쉬어요','여기서 호흡을 지켜봐요']],
+ [['돌아옵니다','돌아와 줍니다'],['천천히 풀고 나와요','처음 자리로 돌아와요','부드럽게 되돌아와요']],
+ [['밀어 올라와','밀어 올라옵니다'],['바닥을 눌러 일어나','손으로 바닥을 밀며 올라와','천천히 밀어내며 세워']],
+ [['바닥을 밀어','바닥을 밀며'],['매트를 눌러','손바닥으로 바닥을 밀어내며','바닥을 단단히 딛고']],
+ [['가슴을 열어','가슴을 열고'],['쇄골을 넓게 펴','흉곽을 활짝 열어','가슴을 앞으로 내밀어']],
+ [['배 홀쭉하게','배꼽을 당겨','복부를 당겨','배에 힘주어'],['아랫배를 살짝 조여','배꼽을 척추 쪽으로 끌어당겨','코어를 단단히 잡고']],
+ [['등 말아'],['등을 둥글게 말아','척추를 하나씩 굴려','등을 C자로 만들어']],
+ [['체중을 실어','체중을 싣고'],['무게를 옮겨','몸무게를 싣고','무게중심을 보내']],
+ [['눈을 감고'],['눈꺼풀을 가볍게 덮고','시선을 안으로 거두고']],
+ [['편안하게'],['힘을 빼고','부드럽게','애쓰지 않고']],
+ [['천천히'],['서두르지 말고','한 호흡씩','느긋하게']],
+ [['시선'],['눈길','바라보는 곳']]
+];
+let cueIdx=-1;
+function openCue(i){cueIdx=i;const x=eq.items[i];$('cpose').textContent=x.n;$('cname').value=x.n;$('ctext').value=x.cue;renderCue();
+  const b3=CUE3[canon(x.n)];$('cbase').innerHTML=b3?b3.map((t,k)=>`<button class="nc" data-t="${esc(t)}"><small>${['간결한 지시형','부드러운 이미지형','초보자용 쉬운 말'][k]}</small>${esc(t)}</button>`).join(''):'<div class="sub">이 이름은 동작 목록에 없어 기본 큐잉이 없어요</div>';
+  const e=cueBook()[pkey(x.n)],L=e?Object.values(e.c).filter(c=>c.t!==x.cue):[];
+  $('cnote').innerHTML=L.length?L.map(c=>`<button class="nc" data-t="${esc(c.t)}">${esc(c.t)}<small>${useTxt(c)}</small></button>`).join(''):'<div class="sub">이 동작에 적어 둔 다른 큐가 아직 없어요</div>';
+  $('cuesh').classList.add('on')}
+$('cbase').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('ctext').value=b.dataset.t;renderCue()});
+$('cnote').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;$('ctext').value=b.dataset.t;renderCue()});
+function renderCue(){const t=$('ctext').value,used=[];
+  const hits=CUES.map(([from,to])=>{const f=from.find(w=>t.includes(w)&&!used.some(u=>u.includes(w)));if(!f)return '';used.push(f);
+    return `<div class="cd"><b>“${esc(f)}”</b>${to.map(w=>`<button data-from="${esc(f)}" data-to="${esc(w)}">${esc(w)}</button>`).join('')}</div>`}).join('');
+  $('cdict').innerHTML=hits||'<div class="empty">사전에 있는 표현이 없어요. 아래 Claude 버튼으로 문장 전체를 바꿔 보세요.</div>'}
+$('ctext').addEventListener('input',renderCue);
+$('cdict').addEventListener('click',e=>{const b=e.target.closest('[data-from]');if(!b)return;$('ctext').value=$('ctext').value.replace(b.dataset.from,b.dataset.to);renderCue()});
+$('cclose').addEventListener('click',()=>$('cuesh').classList.remove('on'));
+$('capply').addEventListener('click',()=>{const x=eq.items[cueIdx];x.cue=$('ctext').value.trim();x.n=$('cname').value.trim()||x.n;save();$('cuesh').classList.remove('on');renderEdit()});
+$('cuesh').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b)return;const a=eq.items,i=cueIdx;
+  if(b.dataset.cm==='x'){if(!confirm(`"${a[i].n}"을 시퀀스에서 뺄까요?`))return;a.splice(i,1);save();$('cuesh').classList.remove('on');return renderEdit()}
+  const j=i+ +b.dataset.cm;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];cueIdx=j;save();renderEdit()});
+$('cask').addEventListener('click',()=>copy(`요가 큐잉을 다르게 표현하고 싶어요. 동작: ${$('cpose').textContent}\n원문: "${$('ctext').value.trim()}"\n\n의미와 안전 지시(몸의 위치, 방향, 호흡)는 그대로 두고, 아래 5가지 스타일로 한 번씩 바꿔 주세요.\n1) 간결한 지시형 2) 부드러운 이미지형 3) 호흡 중심 4) 감각·알아차림 중심 5) 초보자용 쉬운 말\n${ME} 제 선생님과 다른 저만의 표현을 찾고 있어요.`,$('cask'),'🤖 Claude에게 5가지 표현 받기 (복사)'));
+
+// ---- sound ----
+let AC=null;const ac=()=>{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+function bell(f=528,vol=.35){if(!st.set.bell)return;try{const c=ac(),t=c.currentTime;[[f,vol],[f*2.76,vol*.25],[f*5.4,vol*.08]].forEach(([fr,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+3.3)})}catch(e){}}
+function say(t){if(!st.set.voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+let lock=null;
+async function wake(on){try{if(on&&'wakeLock' in navigator&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen');else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+
+// ---- class player: tap to advance; poses with a time count down and move on by themselves ----
+let P=null;
+function steps(q){let h='',hi=-1,min=0;const S=[];q.items.forEach(x=>{if(x.h!==undefined){h=x.h;hi++;min=x.min||0;return}
+  const b={n:x.n,cue:x.cue,sec:x.sec||0,h,hi,min};if(x.lr)S.push({...b,side:'오른쪽'},{...b,side:'왼쪽'});else S.push({...b,side:''})});return S}
+function startSeq(q){ac();const S=steps(q);if(!S.length)return;P={q,S,i:-1,t0:Date.now(),bt0:Date.now(),endAt:0,tm:0,acc:{},last:Date.now()};$('player').classList.add('on');wake(true);go(0);tick()}
+function go(i){const prev=P.S[P.i],now0=Date.now();if(prev)P.acc[prev.hi]=(P.acc[prev.hi]||0)+now0-P.last;P.last=now0;P.i=i;const s=P.S[i];if(!prev||prev.hi!==s.hi){P.bt0=Date.now();if(prev)bell()}
+  P.endAt=s.sec?Date.now()+s.sec*1000:0;P.pt0=Date.now();
+  $('pname').textContent=s.n;$('pside').textContent=s.side;$('pcue').textContent=s.cue;$('ptap').style.visibility=s.sec?'hidden':'visible';$('parc').classList.toggle('free',!s.sec);
+  $('psec').textContent=s.h?`[${s.h}]`:'';
+  const n=P.S[i+1];$('pnname').textContent=n?n.n:'수업 끝 🙏';$('pnside').textContent=n?n.side:'';$('pncue').textContent=n?n.cue:'';
+  $('pnblock').textContent=n&&n.hi!==s.hi&&n.h?`[${n.h}] 시작`:'';
+  $('pline').innerHTML=[i-1,i,i+1,i+2].map((k,j)=>{const x=P.S[k];return `<div class="st ${'pcnf'[j]}${x?'':' e'}"><i></i><span>${x?esc(x.n+(x.side?' ('+x.side+')':'')):''}</span></div>`}).join('');
+  $('pcount').textContent=`${i+1} / ${P.S.length}`;$('pbar').style.width=(100*i/P.S.length).toFixed(1)+'%';
+  say(`${s.n}${s.side?', '+s.side:''}`);draw()}
+function draw(){const now=Date.now();$('pclock').textContent=mmss((now-P.t0)/1000);$('pgoal').textContent='/ '+(P.q.target||70)+'분';
+  const s=P.S[P.i];$('psecplan').textContent=s.h?`블록 ${mmss((now-P.bt0)/1000)}${s.min?' / 계획 '+s.min+'분':''}`:'';
+  const left=Math.max(0,P.endAt-now),el=(now-P.pt0)/1000;$('ptlbl').textContent=s.sec?'남은 시간':'머문 시간';
+  $('ptime').textContent=s.sec?mmss(Math.ceil(left/1000)):mmss(el);$('parc').style.strokeDashoffset=(s.sec?289*(1-left/(s.sec*1000)):289*(1-(el%60)/60)).toFixed(1)}
+function tick(){if(!P)return;if(P.endAt&&Date.now()>=P.endAt){if(P.i+1<P.S.length)go(P.i+1);else return finishSeq(true)}draw();P.tm=setTimeout(tick,250)}
+$('pstage').addEventListener('click',()=>{if(P)P.i+1<P.S.length?go(P.i+1):finishSeq(true)});
+$('pskip').addEventListener('click',()=>{if(P)P.i+1<P.S.length?go(P.i+1):finishSeq(true)});
+$('pprev').addEventListener('click',()=>{if(P)go(Math.max(0,P.i-1))});
+$('pblock').addEventListener('click',()=>{if(!P)return;const j=P.S.findIndex((s,k)=>k>P.i&&s.hi!==P.S[P.i].hi);j>0?go(j):finishSeq(true)});
+$('pstop').addEventListener('click',()=>P&&finishSeq(P.i+1>=P.S.length));
+function finishSeq(full){clearTimeout(P.tm);const cur=P.S[P.i];if(cur)P.acc[cur.hi]=(P.acc[cur.hi]||0)+Date.now()-P.last;
+  const min=Math.max(1,Math.round((Date.now()-P.t0)/60000)),q=P.q,acc=P.acc;P=null;
+  const blocks=q.items.filter(x=>x.h!==undefined).map((x,k)=>({h:x.h,plan:x.min||0,act:Math.round((acc[k]||0)/6000)/10})).filter(b=>b.act>0);
+  $('player').classList.remove('on');wake(false);try{speechSynthesis.cancel()}catch(e){}if(full){bell(396,.4);setTimeout(()=>bell(528,.3),700)}
+  openFin({t:'seq',kind:kindOf(q),name:q.name,min,snap:{seqId:q.id,keys:keysOf(q.items),items:q.items.map(x=>({...x})),blocks},title:full?(kindOf(q)==='self'?'수련 완료 🙏':'수업 완료 🙏'):'여기까지 기록할까요?'})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&P)wake(true)});
+
+// ---- finish / manual log ----
+const MOODS=['😣','😕','🙂','😊','🤩'];let fin=null;
+function openFin(o){fin=Object.assign({mood:2,kind:o.t==='seq'?'class':'self'},o);$('ftitle').textContent=o.title;$('fname').value=o.name;$('fmin').value=o.min;$('fdate').value=o.d||key(new Date());$('fmemo').value='';
+  $('fkind').style.display=o.t==='breath'?'none':'flex';$('fkind').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===fin.kind));
+  const bl=(o.snap&&o.snap.blocks)||[];$('fblocks').style.display=bl.length?'block':'none';$('fblocks').innerHTML=bl.length?'<div class="sub">블록별 시간 (실제 / 계획)</div>'+blockRows(bl):'';
+  $('fppl').value='';$('fpeople').style.display=fin.kind==='class'?'flex':'none';
+  $('fmood').innerHTML=MOODS.map((m,i)=>`<button data-m="${i}" class="${i===fin.mood?'on':''}" aria-label="컨디션 ${i+1}">${m}</button>`).join('');$('fin').classList.add('on')}
+const fmtMin=a=>a<1?Math.round(a*60)+'초':Math.round(a)+'분';
+const blockRows=bl=>bl.map(b=>{const d=b.plan?Math.round(b.act-b.plan):0;return `<div class="bt"><span class="grow">${esc(b.h)}</span><b>${fmtMin(b.act)}</b><small>/ ${b.plan?b.plan+'분':'-'}</small>${b.plan&&Math.abs(d)>=2?`<span class="chip${d>0?' lr':''}">${d>0?'+':''}${d}분</span>`:''}</div>`}).join('');
+$('fkind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fin.kind=b.dataset.k;$('fpeople').style.display=fin.kind==='class'?'flex':'none';$('fkind').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('fmood').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fin.mood=+b.dataset.m;$('fmood').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('fskip').addEventListener('click',()=>{$('fin').classList.remove('on');fin=null});
+$('fsave').addEventListener('click',()=>{st.logs.push({d:$('fdate').value||key(new Date()),t:fin.t,name:$('fname').value.trim()||fin.name,min:Math.max(1,parseInt($('fmin').value,10)||fin.min),mood:fin.mood,memo:$('fmemo').value.trim(),kind:fin.t==='breath'?'self':fin.kind,...(fin.kind==='class'&&+$('fppl').value?{people:+$('fppl').value}:{}),...(fin.snap||{})});
+  save();$('fin').classList.remove('on');fin=null;sel=st.logs[st.logs.length-1].d;view=new Date(sel+'T12:00');show('log');renderLog()});
+$('addlog').addEventListener('click',()=>openFin({t:'manual',name:'요가 수업',min:70,title:'직접 기록',d:sel}));
+
+// ---- log tab ----
+let view=new Date(),sel=key(new Date());
+function streak(){const days=new Set(st.logs.map(l=>l.d));const d=new Date();if(!days.has(key(d)))d.setDate(d.getDate()-1);let n=0;while(days.has(key(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderLog(){
+  const ym=`${view.getFullYear()}-${pad(view.getMonth()+1)}`,ml=st.logs.filter(l=>l.d.startsWith(ym));
+  $('stats').innerHTML=`<div><b>${ml.filter(l=>l.kind==='class').length}</b><small>이번 달 수업</small></div><div><b>${new Set(ml.filter(l=>l.kind!=='class').map(l=>l.d)).size}</b><small>개인 수련일</small></div><div><b>${streak()}</b><small>연속 일수</small></div>`;
+  $('mtitle').textContent=`${view.getFullYear()}년 ${view.getMonth()+1}월`;
+  const lead=(new Date(view.getFullYear(),view.getMonth(),1).getDay()+6)%7,last=new Date(view.getFullYear(),view.getMonth()+1,0).getDate(),today=key(new Date());
+  let h=['월','화','수','목','금','토','일'].map(x=>`<div class="h">${x}</div>`).join('')+'<span></span>'.repeat(lead);
+  for(let d=1;d<=last;d++){const k=`${ym}-${pad(d)}`,ls=ml.filter(l=>l.d===k);
+    h+=`<button data-d="${k}" class="${ls.length?'has':''}${k===today?' t':''}${k===sel?' sel':''}">${d}${ls.length?`<i>${ls.slice(0,3).map(l=>`<span class="${l.kind==='class'?'c':''}"></span>`).join('')}</i>`:''}</button>`}
+  $('cal').innerHTML=h;
+  const [,m,dd]=sel.split('-').map(Number);$('dtitle').textContent=`${m}월 ${dd}일`;
+  const dl=st.logs.map((l,i)=>({...l,i})).filter(l=>l.d===sel);
+  $('dlogs').innerHTML=dl.map(l=>`<div class="lg"><span class="mo">${MOODS[l.mood]??'🙂'}</span><div class="grow"><b>${esc(l.name)}</b> <small>${l.min}분 · ${l.t==='breath'?'호흡':KIND[l.kind]||'수련'}${l.people?' · 회원 '+l.people+'명':''}</small>${l.memo?`<div class="sub" style="white-space:pre-wrap">${esc(l.memo)}</div>`:''}${l.items?`${l.blocks&&l.blocks.length?`<details><summary class="sub">블록별 시간</summary>${blockRows(l.blocks)}</details>`:''}<details><summary class="sub">그날 시퀀스</summary><div class="sub" style="white-space:pre-wrap">${esc(asText(l))}</div></details>`:''}</div><button class="btn ghost sm" data-del="${l.i}" aria-label="기록 삭제">✕</button></div>`).join('')||'<div class="empty">이날은 기록이 없어요</div>';
+  $('svoice').checked=st.set.voice;$('sbell').checked=st.set.bell}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;renderLog()});
+$('mprev').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderLog()});
+$('mnext').addEventListener('click',()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderLog()});
+$('dlogs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||!confirm('이 기록을 지울까요?'))return;st.logs.splice(+b.dataset.del,1);save();renderLog()});
+$('svoice').addEventListener('change',e=>{st.set.voice=e.target.checked;save()});
+$('sbell').addEventListener('change',e=>{st.set.bell=e.target.checked;save()});
+
+// ---- notes tab ----
+let nmode='cue',memI=-1;
+const CAUTION=/허리|무릎|목|어깨|손목|임신|디스크|수술|부상|통증|혈압|어지럼/;
+function renderNotes(){$('nmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===nmode));$('ncue').style.display=nmode==='cue'?'block':'none';$('nmem').style.display=nmode==='mem'?'block':'none';
+  if(nmode==='cue'){const q=norm($('nq').value),B=Object.values(cueBook()).filter(e=>!q||norm(e.name).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    $('nlist').innerHTML=B.map(e=>`<div class="card nb"><b>${esc(e.name)}</b>${Object.values(e.c).map(c=>`<div class="nq">${esc(c.t)}<small>${useTxt(c)}</small></div>`).join('')}</div>`).join('')||'<div class="empty">아직 적어 둔 큐가 없어요. 편집 화면에서 동작의 ✨ 버튼으로 큐를 적어 보세요.</div>'}
+  else $('mlist').innerHTML=st.members.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(m=>`<div class="card mem" data-id="${m.id}"><b>${esc(m.n)}</b>${CAUTION.test(m.note)?'<span class="chip lr">주의</span>':''}<div class="sub" style="white-space:pre-wrap">${esc(m.note)}</div><small class="sub">${fmtD(m.d)} 수정</small></div>`).join('')||'<div class="empty">회원 메모가 없어요</div>'}
+$('nmode').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;nmode=b.dataset.k;renderNotes()});
+$('nq').addEventListener('input',renderNotes);
+const openMem=m=>{memI=m?st.members.indexOf(m):-1;$('mname').value=m?m.n:'';$('mnote').value=m?m.note:'';$('mdel').style.visibility=m?'visible':'hidden';$('msh').classList.add('on')};
+$('madd').addEventListener('click',()=>openMem(null));
+$('mlist').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)openMem(st.members.find(m=>m.id===c.dataset.id))});
+$('mcancel').addEventListener('click',()=>$('msh').classList.remove('on'));
+$('msave').addEventListener('click',()=>{const n=$('mname').value.trim();if(!n)return $('mname').focus();const m={id:memI>=0?st.members[memI].id:'m'+Date.now(),n,note:$('mnote').value.trim(),d:key(new Date())};
+  if(memI>=0)st.members[memI]=m;else st.members.push(m);save();$('msh').classList.remove('on');renderNotes()});
+$('mdel').addEventListener('click',()=>{if(memI<0||!confirm('이 회원 메모를 지울까요?'))return;st.members.splice(memI,1);save();$('msh').classList.remove('on');renderNotes()});
+
+// ---- backup ----
+$('bexp').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));a.download=`요가기록_${key(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+$('bimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o||!Array.isArray(o.seqs)||!Array.isArray(o.logs))throw 0;
+    if(!confirm(`시퀀스 ${o.seqs.length}개, 기록 ${o.logs.length}개로 바꿀까요? 지금 기록은 덮어써져요.`))return;
+    st=Object.assign({custom:[],members:[],set:{voice:false,bell:true,custom:[5,0,5,0],mode:'class'}},o);save();renderSeqs();renderLog();alert('불러왔어요.')}
+  catch(x){alert('백업 파일을 읽을 수 없어요.')}});
+
+renderSeqs();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
