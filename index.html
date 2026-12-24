@@ -56,6 +56,8 @@ textarea{resize:vertical;min-height:60px}
 .it.hd .nm b{color:var(--deep);font-size:15px}
 .chip{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--deep);white-space:nowrap}
 .chip.lr{background:#f4e4dc;color:#9a5236}
+.ob{display:flex;gap:4px;flex:0 0 auto}.ob button{width:40px;height:40px;border-radius:12px;background:var(--soft);font-size:16px;font-weight:700}.ob .del{color:#B3261E}
+#eorder.on{background:var(--ink);color:#fff}
 .ed{display:none;margin:10px 0 0;gap:8px;flex-wrap:wrap}
 .it.open .ed{display:flex}
 .ed .f{display:flex;align-items:center;gap:6px}
@@ -232,6 +234,7 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
     <input type="text" id="ename" maxlength="40" aria-label="시퀀스 이름" style="font-size:22px;font-weight:700;border:0;background:transparent;padding:4px 0">
     <div class="total"><div class="row"><span class="sub grow" id="etotal"></span><button class="btn sm" id="eplay">▶ 수업 시작</button></div>
       <div class="row sub" style="margin-top:6px"><span class="grow"></span><select id="ekind" style="width:auto;padding:6px 8px"><option value="class">수업용</option><option value="self">개인 수련</option></select></div></div>
+    <div class="row" style="margin:0 0 8px"><span class="sub grow" id="ehint"></span><button class="btn ghost sm" id="eundo" hidden>되돌리기</button><button class="btn ghost sm" id="eorder">순서 · 삭제</button></div>
     <div class="card" style="padding:4px 14px"><ul class="items" id="eitems"></ul></div>
     <div class="row"><button class="btn ghost grow" id="eadd">+ 동작</button><button class="btn ghost grow" id="ehead">+ 블록</button><button class="btn ghost grow" id="etext">🎤 말·글로</button></div>
     <h2>시퀀스 점검</h2>
@@ -613,13 +616,15 @@ $('svreset').addEventListener('click',()=>{if(!confirm('좋아요·별로 기록
 
 // ---- editor ----
 let eq=null,openIdx=-1;
-function openEdit(id){eq=st.seqs.find(q=>q.id===id);openIdx=-1;$('ename').value=eq.name;$('ekind').value=kindOf(eq);$('eplay').textContent=kindOf(eq)==='self'?'▶ 수련 시작':'▶ 수업 시작';renderEdit();show('edit')}
-function renderEdit(){const P=plan(eq),tg=(eq.target||70)*60,d=Math.round((tg-P.sec)/60);
+function openEdit(id){eord=false;lastDel=null;eq=st.seqs.find(q=>q.id===id);openIdx=-1;$('ename').value=eq.name;$('ekind').value=kindOf(eq);$('eplay').textContent=kindOf(eq)==='self'?'▶ 수련 시작':'▶ 수업 시작';renderEdit();show('edit')}
+let eord=false,lastDel=null;
+const ordBtns=i=>`<span class="ob"><button data-m="-1" aria-label="위로">↑</button><button data-m="1" aria-label="아래로">↓</button><button data-m="x" aria-label="삭제" class="del">✕</button></span>`;
+function renderEdit(){$('eorder').textContent=eord?'완료':'순서 · 삭제';$('eorder').classList.toggle('on',eord);$('ehint').textContent=eord?'↑↓로 옮기고 ✕로 지워요':'';$('eundo').hidden=!lastDel;const P=plan(eq),tg=(eq.target||70)*60,d=Math.round((tg-P.sec)/60);
   $('etotal').textContent=`${eq.items.filter(x=>x.h).length}블록 · ${eq.items.filter(x=>!x.h).length}동작 · 약 ${Math.round(P.sec/60)}분 ${Math.abs(d)<=3?'✓':d>0?`(${d}분 더)`:`(${-d}분 넘침)`}`;
   $('eitems').innerHTML=eq.items.map((x,i)=>x.h!==undefined?
-   `<li class="it hd${i===openIdx?' open':''}" data-i="${i}"><div class="top" data-tg><span class="nm"><b>${esc(x.h)}</b></span>${x.min?`<span class="chip">${x.min}분</span>`:''}</div>
+   `<li class="it hd${i===openIdx?' open':''}" data-i="${i}"><div class="top" ${eord?'':'data-tg'}><span class="nm"><b>${esc(x.h)}</b></span>${x.min?`<span class="chip">${x.min}분</span>`:''}${eord?ordBtns(i):''}</div>
     <div class="ed"><input type="text" data-f="h" value="${esc(x.h)}" placeholder="블록 이름"><label class="f">계획<input type="number" min="0" max="90" value="${x.min||''}" data-f="min">분</label><span class="grow"></span>${mv()}<button class="btn ghost sm" data-m="ub" style="flex-basis:100%">🌿 오늘의 수련에 넣기</button></div></li>`:
-   `<li class="it${canon(x.n)?'':' tr'}" data-i="${i}"><div class="top" data-m="cue"><span class="nm"><b>${esc(x.n)}</b>${x.orig?` <span class="chip dim">원래 ${esc(x.orig)}</span>`:''}${canon(x.n)&&!PI[canon(x.n)].dp?' <span class="chip dim">디피카 외</span>':''}${x.memo?`<small>📝 ${esc(x.memo)}</small>`:''}<small>${esc(cueOf(x))||'큐잉 보기 ›'}</small></span>${x.lr?'<span class="chip lr">좌우</span>':''}<span class="cueb">✨</span></div></li>`).join('')||'<li class="empty">동작이나 블록을 추가해 주세요</li>';
+   `<li class="it${canon(x.n)?'':' tr'}" data-i="${i}"><div class="top" ${eord?'':'data-m="cue"'}><span class="nm"><b>${esc(x.n)}</b>${x.orig?` <span class="chip dim">원래 ${esc(x.orig)}</span>`:''}${canon(x.n)&&!PI[canon(x.n)].dp?' <span class="chip dim">디피카 외</span>':''}${x.memo?`<small>📝 ${esc(x.memo)}</small>`:''}<small>${esc(cueOf(x))||'큐잉 보기 ›'}</small></span>${x.lr?'<span class="chip lr">좌우</span>':''}${eord?ordBtns(i):'<span class="cueb">✨</span>'}</div></li>`).join('')||'<li class="empty">동작이나 블록을 추가해 주세요</li>';
   renderAdvice()}
 const mv=()=>'<button class="btn ghost sm" data-m="-1">↑</button><button class="btn ghost sm" data-m="1">↓</button><button class="btn ghost sm" data-m="x" style="color:#a44">삭제</button>';
 $('eitems').addEventListener('click',e=>{const li=e.target.closest('.it');if(!li||!li.dataset.i)return;const i=+li.dataset.i;
@@ -627,13 +632,15 @@ $('eitems').addEventListener('click',e=>{const li=e.target.closest('.it');if(!li
   const m=e.target.closest('[data-m]');if(!m)return;const a=eq.items;
   if(m.dataset.m==='cue')return openCue(i);
   if(m.dataset.m==='ub')return openUb(i);
-  if(m.dataset.m==='x'){a.splice(i,1);openIdx=-1}else{const j=i+ +m.dataset.m;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];openIdx=j}
+  if(m.dataset.m==='x'){lastDel={q:eq,i,x:a.splice(i,1)[0]};openIdx=-1}else{const j=i+ +m.dataset.m;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];openIdx=j}
   save();renderEdit()});
 $('eitems').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const x=eq.items[+e.target.closest('.it').dataset.i];
   const v=e.target.value.trim();
   if(f==='sec')x.sec=Math.max(0,Math.min(1800,parseInt(v,10)||0));else if(f==='min')x.min=Math.max(0,Math.min(90,parseInt(v,10)||0));
   else if(f==='lr')x.lr=e.target.checked?1:0;else if(f==='n')x.n=v||x.n;else if(f==='h')x.h=v||x.h;else x.cue=v;
   save();if(f!=='cue')renderEdit();else renderAdvice()});
+$('eorder').addEventListener('click',()=>{eord=!eord;openIdx=-1;renderEdit()});
+$('eundo').addEventListener('click',()=>{if(!lastDel||lastDel.q!==eq)return;eq.items.splice(lastDel.i,0,lastDel.x);lastDel=null;save();renderEdit()});
 $('ekind').addEventListener('change',()=>{eq.kind=$('ekind').value;st.set.mode=eq.kind;save();openEdit(eq.id)});
 $('ename').addEventListener('change',()=>{eq.name=$('ename').value.trim()||'이름 없는 시퀀스';save()});
 $('eback').addEventListener('click',()=>{renderSeqs();show('seq')});
