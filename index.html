@@ -211,6 +211,14 @@ body.g2 .len{background:#fff;box-shadow:inset 0 0 0 1px #D2D2D7}
 body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
 .stat2{display:grid;grid-template-columns:1fr 1fr;padding:14px 20px}.stat2>div{display:flex;flex-direction:column;gap:2px}.stat2>div+div{border-left:1px solid var(--line);padding-left:18px}
 .stat2 small{font-size:12px;color:var(--mute)}.stat2 b{font-family:var(--serif);font-size:26px}.stat2 b span{font:400 13px/1 -apple-system,"Noto Sans KR",sans-serif;color:var(--mute)}.stat2 .ac{color:var(--clay)}
+.th-h{margin-bottom:4px;word-break:keep-all;text-wrap:balance}.th-s{margin:0 0 14px;color:var(--mute);font-size:15px}
+.course .rt{text-align:left;padding:0;display:flex;flex-direction:column;gap:6px}.course .rt h2{font-family:var(--serif);font-size:26px;font-weight:700;margin:0}
+.cont{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;padding:18px 20px}.cont .lb{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}.cont .lb b{color:var(--clay);letter-spacing:.1em}
+.cont h3{font-family:var(--serif);font-size:20px;margin:0;font-weight:700}
+.orow{display:flex;width:100%;padding:0;justify-content:space-between;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}.orow:last-child{border-bottom:0}.orow b{font-family:var(--serif);font-size:19px;font-weight:400}.orow small{color:var(--mute);font-size:13px}
+#pvlist{display:flex;flex-direction:column;font-size:15px;line-height:1.5;margin-top:6px}#pvlist b{margin-top:12px;color:var(--clay);font-size:14px}#pvlist span{padding:3px 0}#pvlist small{color:var(--mute)}
+#pready{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}#pready.on{display:flex}
+#rdyn{font-family:var(--serif);font-size:120px;line-height:1;font-weight:700;margin:12px 0 8px;font-variant-numeric:tabular-nums}
 .others{padding:4px 20px}.others>p{margin:12px 0 2px;font-size:12px;letter-spacing:.1em;color:var(--mute)}
 .others details{border-bottom:1px solid var(--line)}.others details:last-child{border-bottom:0}
 .others summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;cursor:pointer}.others summary::-webkit-details-marker{display:none}
@@ -349,6 +357,15 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
   <div class="row" style="margin-top:12px"><button class="btn ghost grow" id="afollow">일괄 설정 따르기</button><button class="btn grow" id="asave">저장</button></div>
 </div></div>
 
+<div class="sheet" id="prev"><div>
+  <div class="row"><h2 class="grow serif" style="margin:4px 0" id="pvname"></h2><button class="btn ghost sm" id="pvclose">닫기</button></div>
+  <div class="chips" id="pvlen" style="margin:6px 0 10px"></div>
+  <label class="sw" style="margin-bottom:10px">음성 안내<input type="checkbox" id="pvvoice"></label>
+  <button class="btn" id="pvgo" style="width:100%;min-height:54px;font-size:17px">▶ 시작하기</button>
+  <p class="sub" style="margin:8px 0 4px;text-align:center">시작하면 5초 뒤에 첫 동작이 시작돼요</p>
+  <div id="pvlist"></div>
+</div></div>
+
 <div class="sheet" id="ubsh"><div>
   <div class="row"><h2 class="grow" style="margin-top:4px">오늘의 수련에 넣기</h2><button class="btn ghost sm" id="ubclose">닫기</button></div>
   <div class="sub">"<span id="ubname"></span>" 블록을 어느 자리에 넣을까요? 동작 시간은 그 자리 길이에 맞춰 나눠요.</div>
@@ -376,6 +393,13 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
   <div class="row"><button class="btn ghost grow" id="fskip">기록 안 함</button><button class="btn grow" id="fsave">저장</button></div>
 </div></div>
 
+<div id="pready" role="dialog" aria-label="시작 준비">
+  <p class="sub" id="rdyname"></p>
+  <div id="rdyn">5</div>
+  <p style="margin:0 0 28px;color:var(--mute)">매트 위에서 준비하세요</p>
+  <button class="btn" id="rdygo" style="min-width:200px">바로 시작</button>
+  <button class="btn ghost" id="rdyx" style="min-width:200px;margin-top:10px">취소</button>
+</div>
 <div id="player" role="dialog" aria-label="수업 진행">
   <div class="ptop"><button class="btn ghost sm" id="pstop">끝내기</button><div class="tot"><small>전체 시간</small><span id="pclock">0:00</span> <span id="pgoal"></span></div><span id="pcount"></span></div>
   <div class="bar"><i id="pbar"></i></div>
@@ -575,22 +599,36 @@ function daySeqs(day,L){const n=Math.floor(Date.parse(day)/864e5),r=rng(n*7+3),w
     const md=day.slice(5).replace('-','/').replace(/^0/,''),lab=j?t.k:`후굴 과정 ${wk}주차`;
     return {id:`d${day}-${L}-${t.k}`,name:`${md} 오늘의 수련 · ${lab} ${L}분`,target:L,kind:'self',items:dipItems(it),th:t.k,vk,lab,course:!j}})}
 let tday=dkey(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));
-const WKL=['세투 반다','다누라','우스트라','바퀴 준비'],HEADL={'후굴':'오늘은 가슴을<br>여는 날이에요'};
-function weekStat(){const d=new Date(),w=(d.getDay()+6)%7,mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-w),k0=key(mon),L=st.logs.filter(l=>l.d>=k0&&l.d<=key(d));
-  const m=L.reduce((a,l)=>a+(+l.min||0),0);return {n:L.length,t:m>=60?`${Math.floor(m/60)}시간${m%60?' '+m%60+'분':''}`:`${m}분`}}
+const WKL=['세투 반다','다누라','우스트라','바퀴 준비'];
+const HEADL={'후굴':'오늘은 가슴을 열어보는 날이에요','전굴':'오늘은 앞으로 접으며 쉬어 가는 날이에요','비틀기':'오늘은 척추를 부드럽게 비틀어 보는 날이에요','고관절':'오늘은 고관절을 천천히 여는 날이에요','균형·코어':'오늘은 중심을 단단히 세우는 날이에요','측굴':'오늘은 옆구리를 길게 늘이는 날이에요','역자세':'오늘은 몸을 거꾸로 세워 보는 날이에요','회복·이완':'오늘은 힘을 빼고 회복하는 날이에요','아침 활력':'오늘은 활기차게 깨어나는 날이에요','저녁 이완':'오늘은 하루를 내려놓는 날이에요'};
+const blkLine=q=>q.items.filter(x=>x.h).map(x=>x.h.replace(/ · \d+분/,'')).join(' · ');
+const COURSE_T=['부장가와 세투 반다','살라바와 다누라','우스트라로 깊게','우르드바 다누라 준비'];
 function renderToday(){if(st.set.mode!=='self'){$('today').innerHTML='';return}
-  const L=st.set.tlen,Q=daySeqs(tday,L),[y,m,d]=tday.split('-'),wd='일월화수목금토'[new Date(+y,m-1,+d).getDay()],c=Q[0],wk=Math.min(4,Math.ceil(+d/7)),ws=weekStat(),sk=streak();
-  const rows=q=>q.items.map(x=>x.h?`<b style="color:var(--ink)">${esc(x.h)}</b>`:esc(x.n+(x.lr?' 좌우':''))).join('<br>');
+  const L=st.set.tlen,Q=daySeqs(tday,L),[y,m,d]=tday.split('-'),wd='일월화수목금토'[new Date(+y,m-1,+d).getDay()],c=Q[0],r=Q[1],wk=Math.min(4,Math.ceil(+d/7));
   $('today').innerHTML=`<div class="th-date"><button data-td="-1" aria-label="전날">‹</button>${+m}월 ${+d}일 ${wd}요일<button data-td="1" aria-label="다음날">›</button></div>
-  <div class="th-h">${HEADL[c.th]||'오늘의 수련'}</div>
-  <div class="card course"><div class="lb"><b>이달의 과정 · ${c.th} ${wk}주차</b><span>${c.items.filter(x=>!x.h).length}동작</span></div>
-   <details><summary style="list-style:none;cursor:pointer"><h2>${c.th==='후굴'?['부장가와 세투 반다','살라바와 다누라','우스트라로 깊게','우르드바 다누라 준비'][wk-1]:esc(c.lab)}</h2></summary><div class="sub" style="line-height:1.7;margin-top:8px">${rows(c)}</div></details>
-   <div class="wk" role="img" aria-label="${c.th} 과정 4주 중 ${wk}주차">${WKL.map((t,i)=>`<div class="${i===wk-1?'on':''}"><i></i>${t}</div>`).join('')}</div>
-   <div class="go"><button class="start" data-tplay="${c.id}">▶&nbsp; ${L}분 시작</button><div class="len" role="group" aria-label="길이">${[20,30,45].map(n=>`<button data-tl="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div></div></div>
-  <div class="card stat2"><div><small>이번 주</small><b>${ws.n}<span> 회 · ${ws.t}</span></b></div><div><small>연속 수련</small><b class="ac">${sk}<span> 일째</span></b></div></div>
-  <div class="card others"><p>다른 후보</p>${Q.slice(1).map(q=>`<details><summary><b>${esc(q.lab)}</b><small>${L}분 ›</small></summary><div class="pl">${rows(q)}<button class="btn" data-tplay="${q.id}">▶ ${esc(q.lab)} ${L}분 시작</button></div></details>`).join('')}</div>
+  <div class="th-h">${HEADL[r.th]||'오늘의 수련'}</div><p class="th-s">이 시퀀스를 추천할게요.</p>
+  <div class="card course"><div class="lb"><b>오늘의 추천</b><span>${r.items.filter(x=>!x.h).length}동작 · ${L}분</span></div>
+   <button class="rt" data-prev="${r.id}"><h2>${esc(r.lab)}</h2><span class="sub">${blkLine(r)}</span></button>
+   <div class="go"><button class="start" data-prev="${r.id}">▶&nbsp; 살펴보고 시작</button><div class="len" role="group" aria-label="길이">${[20,30,45].map(n=>`<button data-tl="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div></div></div>
+  <button class="card cont" data-prev="${c.id}"><div class="lb"><b>이어서 · 이달의 과정</b><span>${c.th} ${wk}주차 ›</span></div>
+   <h3>${c.th==='후굴'?COURSE_T[wk-1]:esc(c.lab)}</h3>
+   <div class="wk" role="img" aria-label="${c.th} 과정 4주 중 ${wk}주차">${WKL.map((t,i)=>`<div class="${i===wk-1?'on':''}"><i></i>${t}</div>`).join('')}</div></button>
+  <div class="card others"><p>다른 후보</p>${Q.slice(2).map(q=>`<button class="orow" data-prev="${q.id}"><b>${esc(q.lab)}</b><small>${L}분 ›</small></button>`).join('')}</div>
   <h2 style="font-size:15px;color:var(--mute);margin:18px 0 6px">내 개인 수련</h2>`}
-$('today').addEventListener('click',e=>{const t=e.target.closest('[data-td]'),l=e.target.closest('[data-tl]'),p=e.target.closest('[data-tplay]');
+// preview sheet: see the whole sequence, set length and voice, then start
+let pvId='';
+function pvSeq(){return st.seqs.find(s=>s.id===pvId)||daySeqs(tday,st.set.tlen).find(s=>s.id===pvId)}
+function openPrev(id){pvId=id;const q=pvSeq();if(!q)return;const saved=st.seqs.some(s=>s.id===id);
+  $('pvname').textContent=q.lab?`${q.lab} ${q.target}분`:q.name;
+  $('pvlen').innerHTML=saved?'':[20,30,45].map(n=>`<button data-pl="${n}" class="${n===st.set.tlen?'on':''}">${n}분</button>`).join('');
+  $('pvvoice').checked=vOn(q);$('pvlist').innerHTML=q.items.map(x=>x.h?`<b>${esc(x.h)}</b>`:`<span>${esc(x.n)}${x.lr?' <small>좌우</small>':''}</span>`).join('');
+  $('prev').classList.add('on')}
+$('pvlen').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;const th=pvSeq().th;st.set.tlen=+b.dataset.pl;save();renderToday();openPrev(daySeqs(tday,st.set.tlen).find(s=>s.th===th).id)});
+$('pvvoice').addEventListener('change',e=>{const q=pvSeq();if(kindOf(q)==='class')st.set.vclass=e.target.checked;else st.set.vself=e.target.checked;save()});
+$('pvclose').addEventListener('click',()=>$('prev').classList.remove('on'));
+$('pvgo').addEventListener('click',()=>{let q=st.seqs.find(s=>s.id===pvId);if(!q){q=pvSeq();delete q.lab;delete q.course;st.seqs.unshift(q);save()}$('prev').classList.remove('on');startSeq(q)});
+$('today').addEventListener('click',e=>{const t=e.target.closest('[data-td]'),l=e.target.closest('[data-tl]'),p=e.target.closest('[data-tplay]'),v=e.target.closest('[data-prev]');
+  if(v)return openPrev(v.dataset.prev);
   if(t){const d=new Date(tday);d.setDate(d.getDate()+ +t.dataset.td);tday=dkey(d);return renderToday()}
   if(l){st.set.tlen=+l.dataset.tl;save();return renderToday()}
   // a practised day sequence is kept in the list so it can be logged, rated and edited
@@ -875,7 +913,12 @@ async function wake(on){try{if(on&&'wakeLock' in navigator&&document.visibilityS
 let P=null;
 function steps(q){let h='',hi=-1,min=0;const S=[];q.items.forEach(x=>{if(x.h!==undefined){h=x.h;hi++;min=x.min||0;return}
   const b={n:x.n,cue:cueOf(x),memo:x.memo||'',sec:x.sec||0,h,hi,min};if(x.lr)S.push({...b,side:'오른쪽'},{...b,side:'왼쪽'});else S.push({...b,side:''})});return S}
-function startSeq(q){ac();const S=steps(q);if(!S.length)return;P={q,S,i:-1,t0:Date.now(),bt0:Date.now(),endAt:0,tm:0,acc:{},last:Date.now()};$('player').classList.add('on');wake(true);go(0);tick()}
+let rdy=null;
+// unlock the voice element inside the tap, so the first cue can play after the countdown (iOS)
+function unlockVoice(){try{VA.muted=true;VA.src='voice/p/right.mp3';const pr=VA.play();if(pr)pr.then(()=>{VA.pause();VA.muted=false}).catch(()=>{VA.muted=false})}catch(e){}}
+function startSeq(q){ac();if(!steps(q).length)return;unlockVoice();let n=5;$('rdyname').textContent=q.name;$('rdyn').textContent=n;$('pready').classList.add('on');
+  clearInterval(rdy);rdy=setInterval(()=>{n--;if(n<=0)return beginSeq(q);$('rdyn').textContent=n},1000);$('rdygo').onclick=()=>beginSeq(q);$('rdyx').onclick=()=>{clearInterval(rdy);$('pready').classList.remove('on')}}
+function beginSeq(q){clearInterval(rdy);$('pready').classList.remove('on');VA.muted=false;const S=steps(q);P={q,S,i:-1,t0:Date.now(),bt0:Date.now(),endAt:0,tm:0,acc:{},last:Date.now()};$('player').classList.add('on');wake(true);go(0);tick()}
 function go(i){const prev=P.S[P.i],now0=Date.now();if(prev)P.acc[prev.hi]=(P.acc[prev.hi]||0)+now0-P.last;P.last=now0;P.i=i;const s=P.S[i];if(!prev||prev.hi!==s.hi){P.bt0=Date.now();if(prev&&kindOf(P.q)==='class')bell()}
   P.endAt=s.sec?Date.now()+s.sec*1000:0;P.pt0=Date.now();
   $('pname').textContent=s.n;$('pside').textContent=s.side;$('pcue').textContent=s.cue+(s.memo?(s.cue?'\n':'')+'📝 '+s.memo:'');$('ptap').style.visibility=s.sec?'hidden':'visible';$('parc').classList.toggle('free',!s.sec);
