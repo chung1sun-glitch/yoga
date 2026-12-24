@@ -157,7 +157,7 @@ textarea{resize:vertical;min-height:60px}
 .cols{columns:2 280px;column-gap:24px}.blk{break-inside:avoid;margin-bottom:12px;font-size:15px;line-height:1.55}.blk>b{color:var(--clay)}.blk small{color:var(--mute)}
 @media print{body>*:not(#sum){display:none!important}#sum{position:static;display:block;padding:0}.sumbar{display:none!important}.blk{font-size:12px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;color:var(--mute)}.chips button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
-.arow{display:block;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}.arow small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow{display:flex;gap:6px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;padding:9px 0;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}.star{flex:0 0 auto;width:32px;height:32px;margin:-4px 0 0 -6px;font-size:20px;color:#C7C7CC}.star.on,#afav.on{color:var(--clay)}.arow small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ast{margin-bottom:10px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);cursor:pointer}.ast.on{border-color:var(--deep);background:var(--soft)}.ast .row{margin-bottom:4px}.ast button{font-size:13px;font-weight:700;color:var(--clay);padding:4px 8px}.ast .tx{font-size:15px;line-height:1.5}.ast .ck{display:none;color:var(--deep);font-weight:800;font-size:13px}.ast.on .ck{display:inline}
 .more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.more summary{color:var(--deep);font-weight:700;font-size:14px;padding:6px 0;cursor:pointer}
 #cbase .nc .tx,.ast .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#cbase .nc small{display:flex}
@@ -256,7 +256,8 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
     <div class="sub">일괄 적용 스타일 — 따로 고르지 않은 아사나 전체에 쓰여요</div>
     <div class="chips" id="astyle"></div>
     <button class="btn ghost sm" id="aall" style="margin-top:8px">개별 선택 모두 지우고 일괄 적용</button>
-    <input type="search" id="aq" placeholder="아사나 검색 (이름, 다른 이름)" style="margin:12px 0">
+    <input type="search" id="aq" placeholder="아사나 검색 (이름, 다른 이름)" style="margin:12px 0 4px">
+    <div class="chips" id="asort" role="group" aria-label="정렬"><button data-s="cat">분류별</button><button data-s="asc">가나다순</button><button data-s="desc">가나다 역순</button><button data-s="freq">자주 쓰는 순</button></div>
     <div id="alist"></div>
   </section>
 
@@ -357,7 +358,7 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
 </div></div>
 
 <div class="sheet" id="ash"><div>
-  <div class="row"><h2 class="grow" style="margin-top:4px" id="aname"></h2><button class="btn ghost sm" id="aclose">닫기</button></div>
+  <div class="row"><h2 class="grow" style="margin-top:4px" id="aname"></h2><button class="btn ghost sm" id="afav">☆ 즐겨찾기</button><button class="btn ghost sm" id="aclose">닫기</button></div>
   <div class="sub" id="aal" style="margin-bottom:4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
   <div class="sub" style="margin-bottom:6px">카드를 눌러 고르세요 · 고른 카드만 전체 문장이 보여요</div>
   <div id="astyles"></div>
@@ -575,7 +576,7 @@ const C1230="[준비] 바즈라 + 파르바타 - 알다 차투랑가 – 아도�
 const LS='yoga-v2';
 let st={seqs:[(q=>(q.items.forEach(x=>{if(x.cue){x.memo=x.cue;x.cue=''}}),q))(mkSeq('c1230','12월 30일 첫 수업',C1230)),mkSeq('ex1','예시 · 하타 70분 (전굴 중심)',EX),mkSeq('ex2','아침 15분 개인 수련',EXSELF,15,'self')],custom:[],logs:[],set:{voice:false,bell:true,custom:[5,0,5,0]}};
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&Array.isArray(o.seqs))st=Object.assign(st,o)}catch(e){}
-st.set=Object.assign({theme:'g1',tlen:30,cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.course=Object.assign({step:1,round:1,cnt:0,hist:[]},st.course||{});st.custom=st.custom||[];st.members=st.members||[];st.asel=st.asel||{};st.ublk=st.ublk||[];st.vfav=st.vfav||{};st.ccu=st.ccu||{};
+st.set=Object.assign({theme:'g1',tlen:30,cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.afav=st.afav||[];st.set.asort=st.set.asort||'cat';st.course=Object.assign({step:1,round:1,cnt:0,hist:[]},st.course||{});st.custom=st.custom||[];st.members=st.members||[];st.asel=st.asel||{};st.ublk=st.ublk||[];st.vfav=st.vfav||{};st.ccu=st.ccu||{};
 if(st.ced){for(const id in st.ced){const v=Object.values(st.ced[id])[0];if(v&&!st.ccu[id]){st.ccu[id]=v;st.asel[id]=5}}delete st.ced}
 if(!st.dip){st.seqs.forEach(q=>{q.items=dipItems(q.items);if(q.id==='c1230')q.items.forEach(x=>{if(x.cue){x.memo=x.cue;x.cue=''}})});st.dip=1}
 const C1230MIN=[6,3,6,3,4,3,2,6,2,2,4,4,2,3,3,5,2,10]; // sums to 70
@@ -1135,13 +1136,25 @@ const badge=id=>id in st.asel?`<span class="chip${st.asel[id]===5?' lr':''}">${C
 function renderAsana(){$('astyle').innerHTML=CORDER.map(k=>`<button data-k="${k}" class="${k===st.set.cstyle?'on':''}">${CSTY[k]}</button>`).join('');
   const n=Object.keys(st.asel).length;$('aall').style.display=n?'inline-flex':'none';$('aall').textContent=`개별 선택 ${n}개 모두 지우고 일괄 적용`;
   const q=norm($('aq').value),L=LIB.filter(p=>!q||[p.k,...p.al].some(a=>norm(a).includes(q)));
-  $('alist').innerHTML=Object.keys(CATN).map(c=>{const g=L.filter(p=>p.c===c);return g.length?`<h2 style="font-size:15px;color:var(--mute);margin:16px 0 6px">${CATN[c]}</h2><div class="card" style="padding:2px 14px">${g.map(p=>`<button class="arow" data-a="${p.id}"><b>${esc(p.k)}</b> ${badge(p.id)}${p.dp?'':' <span class="chip dim">디피카 외</span>'}<small>${esc(asanaCue(p.id))}</small></button>`).join('')}</div>`:''}).join('')||'<div class="empty">찾는 아사나가 없어요</div>'}
+  const S=st.set.asort,use=asanaUse(),fav=new Set(st.afav);$('asort').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.s===S));
+  const row=p=>`<div class="arow" data-a="${p.id}" role="button" tabindex="0"><button class="star${fav.has(p.id)?' on':''}" data-fav="${p.id}" aria-label="${esc(p.k)} 즐겨찾기${fav.has(p.id)?' 해제':''}">${fav.has(p.id)?'★':'☆'}</button><div class="grow"><b>${esc(p.k)}</b> ${badge(p.id)}${p.dp?'':' <span class="chip dim">디피카 외</span>'}${S==='freq'&&use[p.id]?` <span class="chip dim">${use[p.id]}번</span>`:''}<small>${esc(asanaCue(p.id))}</small></div></div>`;
+  const grp=(t,g)=>g.length?`<h2 style="font-size:15px;color:var(--mute);margin:16px 0 6px">${t}</h2><div class="card" style="padding:2px 14px">${g.map(row).join('')}</div>`:'';
+  const ko=(x,y)=>x.k.localeCompare(y.k,'ko'),F=L.filter(p=>fav.has(p.id)).sort(ko),R=L.filter(p=>!fav.has(p.id));
+  const body=S==='cat'?Object.keys(CATN).map(c=>grp(CATN[c],R.filter(p=>p.c===c))).join(''):grp(S==='freq'?'자주 쓰는 순 · 시퀀스와 수련 기록 기준':S==='asc'?'가나다순':'가나다 역순',S==='freq'?R.sort((x,y)=>(use[y.id]||0)-(use[x.id]||0)||ko(x,y)):S==='asc'?R.sort(ko):R.sort(ko).reverse());
+  $('alist').innerHTML=(grp('★ 즐겨찾기',F)+body)||'<div class="empty">찾는 아사나가 없어요</div>'}
+// how often each pose appears in saved sequences and practice logs
+function asanaUse(){const c={};[...st.seqs,...st.logs].forEach(q=>(q.items||[]).forEach(x=>{const id=!x.h&&canon(x.n);if(id)c[id]=(c[id]||0)+1}));return c}
+$('asort').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;st.set.asort=b.dataset.s;save();renderAsana()});
 $('astyle').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.set.cstyle=+b.dataset.k;save();renderAsana()});
 $('aall').addEventListener('click',()=>{if(!confirm(`아사나별로 고른 스타일을 모두 지우고 "${CSTY[st.set.cstyle]}"으로 맞출까요? 커스텀으로 쓴 문장은 지워지지 않고 남아 있어요.`))return;st.asel={};save();renderAsana()});
 $('aq').addEventListener('input',renderAsana);
 function drawAsana(){$('astyles').innerHTML=[...CORDER,5].map(k=>`<div class="ast${k===apick?' on':''}" data-sel="${k}"><div class="row"><b class="grow">${CSTY[k]} <span class="ck">✓ 선택됨</span></b>${k<5?`<button data-pk="${k}">▶ 듣기</button><button data-cp="${k}">커스텀으로 복사</button>`:`<button data-pk="5">▶ 듣기</button>`}</div>${k<5?`<div class="tx">${esc(CUE3[aid][k])}</div>`:`<div class="tx cpv">${esc(st.ccu[aid]||'직접 쓰기 — 누르면 입력 칸이 열려요')}</div><textarea id="acus" rows="3" placeholder="나만의 큐잉을 적어 주세요">${esc(st.ccu[aid]||'')}</textarea>`}</div>`).join('')}
-function openAsana(id){aid=id;apick=selOf(id);const p=PI[id];$('aname').textContent=p.k;$('aal').textContent='다른 이름: '+p.al.join(', ');drawAsana();$('ash').classList.add('on')}
-$('alist').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)openAsana(b.dataset.a)});
+function openAsana(id){aid=id;apick=selOf(id);const p=PI[id];$('aname').textContent=p.k;drawFav();$('aal').textContent='다른 이름: '+p.al.join(', ');drawAsana();$('ash').classList.add('on')}
+const togFav=id=>{st.afav=st.afav.includes(id)?st.afav.filter(x=>x!==id):[...st.afav,id];save()};
+$('alist').addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(f){togFav(f.dataset.fav);return renderAsana()}const b=e.target.closest('[data-a]');if(b)openAsana(b.dataset.a)});
+$('alist').addEventListener('keydown',e=>{const b=e.target.closest('.arow');if(b&&e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openAsana(b.dataset.a)}});
+$('afav').addEventListener('click',()=>{togFav(aid);drawFav();renderAsana()});
+const drawFav=()=>{const on=st.afav.includes(aid);$('afav').textContent=on?'★ 즐겨찾기':'☆ 즐겨찾기';$('afav').classList.toggle('on',on)};
 $('astyles').addEventListener('click',e=>{const pk=e.target.closest('[data-pk]'),cp=e.target.closest('[data-cp]');
   if(pk){const k=+pk.dataset.pk;return vplay([k<5?{f:`voice/c/${aid}-${k}.mp3`,t:CUE3[aid][k]}:{t:$('acus').value.trim()}])}
   const cus=$('acus').value;
@@ -1174,7 +1187,7 @@ $('bexp').addEventListener('click',()=>{const a=document.createElement('a');a.hr
 $('bimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text());if(!o||!Array.isArray(o.seqs)||!Array.isArray(o.logs))throw 0;
     if(!confirm(`시퀀스 ${o.seqs.length}개, 기록 ${o.logs.length}개로 바꿀까요? 지금 기록은 덮어써져요.`))return;
-    st=Object.assign({custom:[],members:[],asel:{},ccu:{},ublk:[],vfav:{},course:{step:1,round:1,cnt:0,hist:[]},set:{vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'}},o);save();renderSeqs();renderLog();alert('불러왔어요.')}
+    st=Object.assign({custom:[],members:[],asel:{},ccu:{},ublk:[],vfav:{},afav:[],course:{step:1,round:1,cnt:0,hist:[]},set:{vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'}},o);save();renderSeqs();renderLog();alert('불러왔어요.')}
   catch(x){alert('백업 파일을 읽을 수 없어요.')}});
 
 renderSeqs();
