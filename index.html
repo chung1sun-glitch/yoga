@@ -169,6 +169,7 @@ textarea{resize:vertical;min-height:60px}
   <section class="tab on" id="t-seq">
     <h1>시퀀스</h1>
     <div class="seg" id="mode"><button data-k="class">👥 수업용</button><button data-k="self">🧘 개인 수련</button></div>
+    <div id="today"></div>
     <div id="seqlist"></div>
     <div class="row"><button class="btn ghost grow" id="newseq">+ 새 시퀀스</button><button class="btn ghost grow" id="newtext">🎤 말·글로 만들기</button></div>
   </section>
@@ -433,13 +434,50 @@ const lastUse=q=>st.logs.filter(l=>l.seqId===q.id).sort((a,b)=>b.d.localeCompare
 
 // ---- list ----
 const kindOf=q=>q.kind||'class';
-function renderSeqs(){const M=st.set.mode;$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===M));
+function renderSeqs(){const M=st.set.mode;renderToday();$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===M));
   $('seqlist').innerHTML=st.seqs.filter(q=>kindOf(q)===M).map(q=>{const l=lastUse(q),n=q.items.filter(x=>!x.h).length,b=q.items.filter(x=>x.h).length;
   return `<div class="card seq"><div class="grow" data-open="${q.id}" style="cursor:pointer"><h3>${esc(q.name)}</h3><div class="sub">${b?b+'블록 · ':''}${n}동작 · 약 ${Math.round(plan(q).sec/60)}분${l?` · 마지막 ${fmtD(l.d)} ${KIND[l.kind]||''}`:''}</div></div><button class="play" data-play="${q.id}" aria-label="${esc(q.name)} 시작">▶</button></div>`}).join('')||`<div class="empty">${M==='class'?'수업용':'개인 수련'} 시퀀스가 없어요</div>`}
 $('mode').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.set.mode=b.dataset.k;save();renderSeqs()});
 const newSeq=(name,items=[])=>{const self=st.set.mode==='self',q={id:'s'+Date.now(),name,target:self?20:70,kind:st.set.mode,items};st.seqs.unshift(q);save();return q};
 $('seqlist').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),p=e.target.closest('[data-play]');if(p)return startSeq(st.seqs.find(q=>q.id===p.dataset.play));if(o)openEdit(o.dataset.open)});
 $('newseq').addEventListener('click',()=>openEdit(newSeq(st.set.mode==='self'?'새 개인 수련':'새 수업').id));
+
+// ---- 오늘의 수련: four 30-minute personal sequences per day, built from hand-made blocks ----
+// each block variant is "pose time – pose time"; every variant fills its block's minutes exactly (checked below)
+const DB={
+c:['수카아사나 2분 – 파르바타아사나 1분','바즈라아사나 2분 – 파르바타아사나 1분','수카아사나 1분 30초 – 받다 코나아사나 1분 30초','수카아사나 1분 – 파르바타아사나 1분 – 숩다 단다아사나 30초 – 파반묵타아사나 30초'],
+w:['알다 차투랑가 30초 – 마르자리아사나 1분 – 아도 무카 스바나아사나 1분 – 발라아사나 30초 – 아도 무카 스바나아사나 1분 – 웃타나아사나 1분','수리야 나마스카라 A 3분 – 타다아사나 30초 – 수리야 나마스카라 A 1분 30초','마르자리아사나 1분 – 아도 무카 스바나아사나 1분 – 안자네야아사나 좌우 45초 – 아도 무카 스바나아사나 30초 – 웃타나아사나 1분','수리야 나마스카라 B 4분 – 타다아사나 1분'],
+s:['타다아사나 30초 – 웃티타 트리코나아사나 좌우 45초 – 비라바드라아사나 2 좌우 45초 – 웃티타 파르스바코나아사나 좌우 45초 – 프라사리타 파도타나아사나 1분 30초 – 타다아사나 30초','웃카타아사나 45초 – 비라바드라아사나 1 좌우 45초 – 비라바드라아사나 3 좌우 30초 – 파르스보타나아사나 좌우 45초 – 브륵샤아사나 좌우 45초 – 타다아사나 45초','타다아사나 1분 – 브륵샤아사나 좌우 45초 – 가루다아사나 좌우 30초 – 웃티타 트리코나아사나 좌우 45초 – 아르다 찬드라아사나 좌우 30초 – 파다하스타아사나 1분','타다아사나 1분 – 비라바드라아사나 2 좌우 45초 – 웃티타 파르스바코나아사나 좌우 45초 – 프라사리타 파도타나아사나 1분 30초 – 말라아사나 1분 30초'],
+x:['자타라 파리바르타나아사나 좌우 45초 – 아난다 발라아사나 45초 – 파반묵타아사나 45초','바라드바자아사나 좌우 30초 – 단다아사나 30초 – 파스치모타나아사나 1분 30초','아르다 마첸드라아사나 좌우 45초 – 자누 시르사아사나 좌우 45초'],
+e:['사바아사나 5분','살람바 사르방가아사나 1분 – 할라아사나 45초 – 사바아사나 3분 15초','숩다 단다아사나 30초 – 우르드바 무카 파스치모타나아사나 1분 – 사바아사나 3분 30초','아난다 발라아사나 1분 – 사바아사나 4분']};
+const TH=[
+ {k:'전굴',v:['단다아사나 30초 – 자누 시르사아사나 좌우 1분 – 파스치모타나아사나 2분 – 우파비스타 코나아사나 1분 30초 – 받다 코나아사나 1분','단다아사나 30초 – 파리브르타 자누 시르사아사나 좌우 45초 – 받다 코나아사나 1분 30초 – 우파비스타 코나아사나 1분 – 파스치모타나아사나 2분 30초']},
+ {k:'후굴',v:['마카라아사나 30초 – 부장가아사나 1분 – 살라바아사나 1분 – 발라아사나 30초 – 부장가아사나 1분 – 세투 반다 사르방가아사나 1분 30초 – 파반묵타아사나 1분 30초','부장가아사나 1분 – 세투 반다 사르방가아사나 1분 30초 – 다누라아사나 45초 – 발라아사나 45초 – 우스트라아사나 45초 – 발라아사나 1분 – 파반묵타아사나 1분 15초']},
+ {k:'비틀기',v:['바라드바자아사나 좌우 1분 – 아르다 마첸드라아사나 좌우 1분 – 고무카아사나 좌우 45초 – 단다아사나 30초 – 파스치모타나아사나 1분']},
+ {k:'고관절',v:['받다 코나아사나 1분 30초 – 에카 파다 라자카포타아사나 좌우 1분 – 고무카아사나 좌우 45초 – 말라아사나 1분 – 만두키아사나 1분']},
+ {k:'균형·코어',v:['파리푸르나 나바아사나 30초 – 발라아사나 30초 – 파리푸르나 나바아사나 30초 – 차투랑가 45초 – 차투랑가 단다아사나 15초 – 아도 무카 스바나아사나 1분 – 바카아사나 30초 – 말라아사나 1분 – 발라아사나 2분']}];
+const BL=[['센터링',3,'c'],['준비',5,'w'],['선 자세',7,'s'],[null,7,'t'],['정리',3,'x'],['마무리',5,'e']];
+const rng=seed=>()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+const dkey=d=>d.toISOString().slice(0,10);
+function daySeqs(day){const n=Math.floor(Date.parse(day)/864e5),r=rng(n*7+3);
+  // 4 of the 5 themes, a different one rests each day
+  return TH.filter((_,i)=>i!==n%TH.length).map((t,j)=>{const it=[];
+    BL.forEach(([h,m,src])=>{const L=src==='t'?t.v:DB[src];it.push({h:`${h||t.k} · ${m}분`,min:m},...parseText(L[Math.floor(r()*L.length)]))});
+    const md=day.slice(5).replace('-','/').replace(/^0/,'');
+    return {id:`d${day}-${j}`,name:`${md} 오늘의 수련 · ${t.k} 30분`,target:30,kind:'self',items:dipItems(it),th:t.k}})}
+const blkSec=v=>parseText(v).reduce((a,x)=>a+x.sec*(x.lr?2:1),0);
+console.assert(['c','w','s','x','e'].every(k=>DB[k].every(v=>blkSec(v)===BL.find(b=>b[2]===k)[1]*60))&&TH.every(t=>t.v.every(v=>blkSec(v)===420)),'every block variant fills its minutes');
+console.assert(Object.values(DB).flat().concat(TH.flatMap(t=>t.v)).every(v=>parseText(v).every(x=>canon(x.n))),'every pose in 오늘의 수련 is in the library');
+let tday=dkey(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));
+function renderToday(){if(st.set.mode!=='self'){$('today').innerHTML='';return}
+  const L=daySeqs(tday),[y,m,d]=tday.split('-');
+  $('today').innerHTML=`<div class="row" style="margin:4px 0 8px"><button class="btn ghost sm" data-td="-1" aria-label="전날">‹</button><h2 class="grow" style="text-align:center;margin:0;font-size:17px">📅 ${+m}월 ${+d}일 오늘의 수련</h2><button class="btn ghost sm" data-td="1" aria-label="다음날">›</button></div>`+
+  L.map(q=>{const done=st.seqs.some(s=>s.id===q.id);return `<div class="card seq"><details class="grow"><summary style="list-style:none;cursor:pointer"><h3>${q.th} 30분${done?' <span class="chip">내 목록에 있음</span>':''}</h3><div class="sub">${q.items.filter(x=>x.h).map(x=>x.h.replace(/ · \d+분/,'')).join(' · ')} · 자세히 ›</div></summary><div class="sub" style="margin-top:6px;line-height:1.6">${q.items.map(x=>x.h?`<b>${esc(x.h)}</b>`:esc(x.n+(x.lr?' 좌우':''))).join('<br>')}</div></details><button class="play" data-tplay="${q.id}" aria-label="${q.th} 30분 시작">▶</button></div>`}).join('')+
+  '<h2 style="font-size:15px;color:var(--mute);margin:18px 0 6px">내 개인 수련</h2>'}
+$('today').addEventListener('click',e=>{const t=e.target.closest('[data-td]'),p=e.target.closest('[data-tplay]');
+  if(t){const d=new Date(tday);d.setDate(d.getDate()+ +t.dataset.td);tday=dkey(d);return renderToday()}
+  // a practised day sequence is kept in the list so it can be logged, reviewed and edited
+  if(p){let q=st.seqs.find(s=>s.id===p.dataset.tplay);if(!q){q=daySeqs(tday).find(s=>s.id===p.dataset.tplay);delete q.th;st.seqs.unshift(q);save()}startSeq(q)}});
 
 // ---- editor ----
 let eq=null,openIdx=-1;
