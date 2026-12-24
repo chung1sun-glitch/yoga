@@ -152,7 +152,12 @@ textarea{resize:vertical;min-height:60px}
 @media print{body>*:not(#sum){display:none!important}#sum{position:static;display:block;padding:0}.sumbar{display:none!important}.blk{font-size:12px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;color:var(--mute)}.chips button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
 .arow{display:block;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}.arow small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ast{margin-bottom:12px}.ast .row{margin-bottom:4px}.ast button{font-size:13px;font-weight:700;color:var(--clay);padding:4px 8px}
+.ast{margin-bottom:10px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);cursor:pointer}.ast.on{border-color:var(--deep);background:var(--soft)}.ast .row{margin-bottom:4px}.ast button{font-size:13px;font-weight:700;color:var(--clay);padding:4px 8px}.ast .tx{font-size:15px;line-height:1.5}.ast .ck{display:none;color:var(--deep);font-weight:800;font-size:13px}.ast.on .ck{display:inline}
+.more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.more summary{color:var(--deep);font-weight:700;font-size:14px;padding:6px 0;cursor:pointer}
+#cbase .nc .tx,.ast .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#cbase .nc small{display:flex}
+#cbase .nc{padding:7px 10px;margin-bottom:5px}.ast{padding:8px 10px;margin-bottom:6px}.ast.on .tx{-webkit-line-clamp:unset}
+.ast:not(.on) textarea{display:none}.ast.on .cpv{display:none}.cpv{color:var(--mute);font-size:14px}
+.chip.dim{background:transparent;border:1px solid var(--line);color:var(--mute)}
 .empty{color:var(--mute);text-align:center;padding:16px 0}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .sw:last-child{border-bottom:0}
@@ -182,8 +187,9 @@ textarea{resize:vertical;min-height:60px}
 
   <section class="tab" id="t-asana">
     <h1>아사나</h1>
-    <div class="sub">기본 큐잉 스타일 — 시퀀스에서 큐잉을 따로 적지 않은 동작에 쓰여요</div>
+    <div class="sub">일괄 적용 스타일 — 따로 고르지 않은 아사나 전체에 쓰여요</div>
     <div class="chips" id="astyle"></div>
+    <button class="btn ghost sm" id="aall" style="margin-top:8px">개별 선택 모두 지우고 일괄 적용</button>
     <input type="search" id="aq" placeholder="아사나 검색 (이름, 다른 이름)" style="margin:12px 0">
     <div id="alist"></div>
   </section>
@@ -245,25 +251,26 @@ textarea{resize:vertical;min-height:60px}
 
 <div class="sheet" id="cuesh"><div>
   <div class="row"><h2 class="grow" style="margin-top:4px" id="cpose"></h2><button class="btn ghost sm" id="cclose">닫기</button></div>
-  <h2 style="font-size:16px;margin-top:4px">기본 큐잉 <small class="sub">누르면 아래 칸에 들어가요</small></h2>
+  <textarea id="ctext" rows="3" placeholder="큐잉 문장을 적거나 아래에서 골라 주세요"></textarea>
+  <div class="row" style="margin:8px 0 4px"><button class="btn ghost grow" id="cfollow">설정 따르기</button><button class="btn grow" id="capply">저장</button></div>
+  <h2 style="font-size:15px;margin:14px 0 6px">큐잉 고르기 <small class="sub">누르면 위 칸에 들어가요</small></h2>
   <div id="cbase"></div>
-  <h2 style="font-size:16px">내 큐잉 <small class="sub">수업 화면에 크게 보여요</small></h2>
-  <textarea id="ctext" rows="4" placeholder="큐잉 문장을 적거나 위에서 골라 주세요"></textarea>
-  <h2 style="font-size:16px">내 큐잉 노트 <small class="sub">예전에 쓴 큐 — 누르면 가져와요</small></h2>
-  <div id="cnote"></div>
-  <h2 style="font-size:16px">표현 사전 <small class="sub">누르면 바로 바뀌어요</small></h2>
-  <div id="cdict"></div>
-  <button class="btn ghost" id="cask" style="width:100%;margin:12px 0 8px">🤖 Claude에게 5가지 표현 받기 (복사)</button>
-  <div class="row"><button class="btn ghost grow" id="cfollow">기본 큐잉 따르기</button><button class="btn grow" id="capply">저장</button></div>
-  <h2 style="font-size:16px">동작 이름·순서</h2>
-  <div class="row"><input type="text" id="cname" maxlength="60" list="pnames" class="grow" aria-label="동작 이름"><button class="btn ghost sm" data-cm="-1" aria-label="위로">↑</button><button class="btn ghost sm" data-cm="1" aria-label="아래로">↓</button><button class="btn ghost sm" data-cm="x" style="color:#a44">삭제</button></div>
+  <details class="more"><summary>더 보기 · 큐잉 노트 · 표현 사전 · Claude</summary>
+    <h2 style="font-size:15px">내 큐잉 노트</h2><div id="cnote"></div>
+    <h2 style="font-size:15px">표현 사전 <small class="sub">누르면 바로 바뀌어요</small></h2><div id="cdict"></div>
+    <button class="btn ghost" id="cask" style="width:100%;margin-top:10px">🤖 Claude에게 5가지 표현 받기 (복사)</button>
+  </details>
+  <details class="more"><summary>동작 이름 · 순서 · 삭제</summary>
+    <div class="row" style="margin-top:8px"><input type="text" id="cname" maxlength="60" list="pnames" class="grow" aria-label="동작 이름"><button class="btn ghost sm" data-cm="-1" aria-label="위로">↑</button><button class="btn ghost sm" data-cm="1" aria-label="아래로">↓</button><button class="btn ghost sm" data-cm="x" style="color:#a44">삭제</button></div>
+  </details>
 </div></div>
 
 <div class="sheet" id="ash"><div>
   <div class="row"><h2 class="grow" style="margin-top:4px" id="aname"></h2><button class="btn ghost sm" id="aclose">닫기</button></div>
-  <div class="sub" id="aal" style="margin-bottom:8px"></div>
+  <div class="sub" id="aal" style="margin-bottom:4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+  <div class="sub" style="margin-bottom:6px">카드를 눌러 고르세요 · 고른 카드만 전체 문장이 보여요</div>
   <div id="astyles"></div>
-  <button class="btn" id="asave" style="width:100%;margin-top:12px">저장</button>
+  <div class="row" style="margin-top:12px"><button class="btn ghost grow" id="afollow">일괄 설정 따르기</button><button class="btn grow" id="asave">저장</button></div>
 </div></div>
 
 <div class="sheet" id="msh"><div>
@@ -387,7 +394,8 @@ const C1230="[준비] 바즈라 + 파르바타 - 알다 차투랑가 – 아도�
 const LS='yoga-v2';
 let st={seqs:[mkSeq('c1230','12월 30일 첫 수업',C1230),mkSeq('ex1','예시 · 하타 70분 (전굴 중심)',EX),mkSeq('ex2','아침 15분 개인 수련',EXSELF,15,'self')],custom:[],logs:[],set:{voice:false,bell:true,custom:[5,0,5,0]}};
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&Array.isArray(o.seqs))st=Object.assign(st,o)}catch(e){}
-st.set=Object.assign({cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.custom=st.custom||[];st.members=st.members||[];st.ced=st.ced||{};
+st.set=Object.assign({cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.custom=st.custom||[];st.members=st.members||[];st.asel=st.asel||{};st.ccu=st.ccu||{};
+if(st.ced){for(const id in st.ced){const v=Object.values(st.ced[id])[0];if(v&&!st.ccu[id]){st.ccu[id]=v;st.asel[id]=5}}delete st.ced}
 const C1230MIN=[6,3,6,3,4,3,2,6,2,2,4,4,2,3,3,5,2,10]; // sums to 70
 st.seqs.forEach(q=>{const hs=q.items.filter(x=>x.h!==undefined);if(q.id==='c1230'&&hs.length===C1230MIN.length&&hs.every(x=>!x.min))hs.forEach((x,k)=>x.min=C1230MIN[k])});
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){alert('저장 공간이 부족해요. 백업을 내보내 주세요.')}};
@@ -592,10 +600,13 @@ suptadanda:['누워서 다리를 모아 뻗고 발끝은 몸 쪽으로. 팔은 �
 sava:['등을 대고 누워 다리와 팔을 편하게 벌립니다. 손바닥은 위로, 눈을 감고 호흡을 자연스럽게 둡니다.','몸이 바닥에 스며들듯 무거워져요. 아무것도 하지 않고 그저 머물러요.','편하게 누워 쉬어요. 허리가 불편하면 무릎 밑에 담요를 말아 받쳐요.','등을 대고 누워 다리와 팔을 편하게 벌립니다. 손바닥은 위로, 눈을 감고 호흡을 자연스럽게 둡니다. 허리가 불편하면 무릎 밑에 담요를 말아 받쳐 주세요.','몸의 좌우가 고르게 놓였는지 살핀 뒤 모든 움직임을 멈춥니다. 눈동자, 혀, 이마의 힘을 풀고, 숨을 조절하지 않은 채 들고 나는 것을 지켜보기만 합니다.']
 };
 console.assert(LIB.every(p=>CUE3[p.id]&&CUE3[p.id].length===5),'every pose has 5 default cues');
-const CSTY=['간결형','이미지형','초보자용','기본형','숙련자용'],CORDER=[3,0,2,1,4];
+const CSTY=['간결형','이미지형','초보자용','기본형','숙련자용','커스텀'],CORDER=[3,0,2,1,4];
 // a library cue the user edited in the asana menu wins over the built-in text
-const libCue=(id,k)=>id&&CUE3[id]?((st.ced[id]||{})[k]||CUE3[id][k]):'';
-const cueOf=x=>x.cue||libCue(canon(x.n),st.set.cstyle);
+const libCue=(id,k)=>id&&CUE3[id]?(k===5?st.ccu[id]||'':CUE3[id][k]):'';
+// style an asana uses: its own pick, else the all-asana default; an empty custom falls back to the default
+const selOf=id=>id in st.asel?st.asel[id]:st.set.cstyle;
+const asanaCue=id=>{if(!id||!CUE3[id])return '';const k=selOf(id);return k===5?(st.ccu[id]||CUE3[id][st.set.cstyle]):CUE3[id][k]};
+const cueOf=x=>x.cue||asanaCue(canon(x.n));
 
 // ---- cue phrasing dictionary ----
 const CUES=[
@@ -631,8 +642,8 @@ const CUES=[
 ];
 let cueIdx=-1;
 function openCue(i){cueIdx=i;const x=eq.items[i];$('cpose').textContent=x.n;$('cname').value=x.n;$('ctext').value=x.cue;renderCue();
-  const pid=canon(x.n);$('cbase').innerHTML=pid?CORDER.map(k=>{const t=libCue(pid,k);return `<button class="nc" data-t="${esc(t)}"><small>${CSTY[k]}${k===st.set.cstyle?' · 지금 기본':''} <span class="pv" data-pv="${t===CUE3[pid][k]?`voice/c/${pid}-${k}.mp3`:''}">▶ 듣기</span></small>${esc(t)}</button>`}).join(''):'<div class="sub">이 이름은 아사나 목록에 없어 기본 큐잉이 없어요</div>';
-  $('ctext').placeholder=pid?'비워 두면 기본 큐잉('+CSTY[st.set.cstyle]+')을 써요':'큐잉 문장을 적어 주세요';
+  const pid=canon(x.n),ks=pid?[...CORDER,...(st.ccu[pid]?[5]:[])]:[];$('cbase').innerHTML=pid?ks.map(k=>{const t=libCue(pid,k);return `<button class="nc" data-t="${esc(t)}"><small>${CSTY[k]}${k===selOf(pid)?' · 아사나 설정':''} <span class="pv" data-pv="${k<5?`voice/c/${pid}-${k}.mp3`:''}">▶ 듣기</span></small><span class="tx">${esc(t)}</span></button>`}).join(''):'<div class="sub">이 이름은 아사나 목록에 없어 기본 큐잉이 없어요</div>';
+  $('ctext').placeholder=pid?'비워 두면 아사나 설정('+CSTY[selOf(pid)]+')을 따라요':'큐잉 문장을 적어 주세요';
   const e=cueBook()[pkey(x.n)],L=e?Object.values(e.c).filter(c=>c.t!==x.cue):[];
   $('cnote').innerHTML=L.length?L.map(c=>`<button class="nc" data-t="${esc(c.t)}">${esc(c.t)}<small>${useTxt(c)}</small></button>`).join(''):'<div class="sub">이 동작에 적어 둔 다른 큐가 아직 없어요</div>';
   $('cuesh').classList.add('on')}
@@ -744,24 +755,28 @@ $('svself').addEventListener('change',e=>{st.set.vself=e.target.checked;save()})
 $('svclass').addEventListener('change',e=>{st.set.vclass=e.target.checked;save()});
 $('sbell').addEventListener('change',e=>{st.set.bell=e.target.checked;save()});
 
-// ---- asana menu: pick the default cue style, read / hear / edit every pose's cues ----
+// ---- asana menu: all-asana default style, per-asana pick (built-in or custom) ----
 const CATN={center:'앉기·센터링',warm:'준비',stand:'선 자세',bal:'균형',fwd:'전굴',hip:'고관절',twist:'비틀기',side:'측굴',back:'후굴',core:'코어',inv:'역자세',rest:'휴식'};
-let aid='';
-const edited=id=>Object.keys(st.ced[id]||{}).length>0;
+let aid='',apick=0;
+const badge=id=>id in st.asel?`<span class="chip${st.asel[id]===5?' lr':''}">${CSTY[st.asel[id]]}</span>`:`<span class="chip dim">${CSTY[st.set.cstyle]} · 일괄</span>`;
 function renderAsana(){$('astyle').innerHTML=CORDER.map(k=>`<button data-k="${k}" class="${k===st.set.cstyle?'on':''}">${CSTY[k]}</button>`).join('');
+  const n=Object.keys(st.asel).length;$('aall').style.display=n?'inline-flex':'none';$('aall').textContent=`개별 선택 ${n}개 모두 지우고 일괄 적용`;
   const q=norm($('aq').value),L=LIB.filter(p=>!q||[p.k,...p.al].some(a=>norm(a).includes(q)));
-  $('alist').innerHTML=Object.keys(CATN).map(c=>{const g=L.filter(p=>p.c===c);return g.length?`<h2 style="font-size:15px;color:var(--mute);margin:16px 0 6px">${CATN[c]}</h2><div class="card" style="padding:2px 14px">${g.map(p=>`<button class="arow" data-a="${p.id}"><b>${esc(p.k)}</b>${edited(p.id)?' <span class="chip">수정됨</span>':''}<small>${esc(libCue(p.id,st.set.cstyle))}</small></button>`).join('')}</div>`:''}).join('')||'<div class="empty">찾는 아사나가 없어요</div>'}
+  $('alist').innerHTML=Object.keys(CATN).map(c=>{const g=L.filter(p=>p.c===c);return g.length?`<h2 style="font-size:15px;color:var(--mute);margin:16px 0 6px">${CATN[c]}</h2><div class="card" style="padding:2px 14px">${g.map(p=>`<button class="arow" data-a="${p.id}"><b>${esc(p.k)}</b> ${badge(p.id)}<small>${esc(asanaCue(p.id))}</small></button>`).join('')}</div>`:''}).join('')||'<div class="empty">찾는 아사나가 없어요</div>'}
 $('astyle').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.set.cstyle=+b.dataset.k;save();renderAsana()});
+$('aall').addEventListener('click',()=>{if(!confirm(`아사나별로 고른 스타일을 모두 지우고 "${CSTY[st.set.cstyle]}"으로 맞출까요? 커스텀으로 쓴 문장은 지워지지 않고 남아 있어요.`))return;st.asel={};save();renderAsana()});
 $('aq').addEventListener('input',renderAsana);
-function openAsana(id){aid=id;const p=PI[id];$('aname').textContent=p.k;$('aal').textContent='다른 이름: '+p.al.join(', ');
-  $('astyles').innerHTML=CORDER.map(k=>`<div class="ast"><div class="row"><b class="grow">${CSTY[k]}${k===st.set.cstyle?' <span class="chip">기본 스타일</span>':''}</b><button data-pk="${k}">▶ 듣기</button><button data-rk="${k}">원래대로</button></div><textarea data-k="${k}" rows="3">${esc(libCue(id,k))}</textarea></div>`).join('');
-  $('ash').classList.add('on')}
+function drawAsana(){$('astyles').innerHTML=[...CORDER,5].map(k=>`<div class="ast${k===apick?' on':''}" data-sel="${k}"><div class="row"><b class="grow">${CSTY[k]} <span class="ck">✓ 선택됨</span></b>${k<5?`<button data-pk="${k}">▶ 듣기</button><button data-cp="${k}">커스텀으로 복사</button>`:`<button data-pk="5">▶ 듣기</button>`}</div>${k<5?`<div class="tx">${esc(CUE3[aid][k])}</div>`:`<div class="tx cpv">${esc(st.ccu[aid]||'직접 쓰기 — 누르면 입력 칸이 열려요')}</div><textarea id="acus" rows="3" placeholder="나만의 큐잉을 적어 주세요">${esc(st.ccu[aid]||'')}</textarea>`}</div>`).join('')}
+function openAsana(id){aid=id;apick=selOf(id);const p=PI[id];$('aname').textContent=p.k;$('aal').textContent='다른 이름: '+p.al.join(', ');drawAsana();$('ash').classList.add('on')}
 $('alist').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)openAsana(b.dataset.a)});
-$('astyles').addEventListener('click',e=>{const pk=e.target.closest('[data-pk]'),rk=e.target.closest('[data-rk]');
-  if(pk){const k=+pk.dataset.pk,t=$('astyles').querySelector(`textarea[data-k="${k}"]`).value.trim();vplay([{f:t===CUE3[aid][k]?`voice/c/${aid}-${k}.mp3`:'',t}])}
-  if(rk){const k=+rk.dataset.rk;$('astyles').querySelector(`textarea[data-k="${k}"]`).value=CUE3[aid][k]}});
-$('asave').addEventListener('click',()=>{const o={};$('astyles').querySelectorAll('textarea').forEach(t=>{const k=+t.dataset.k,v=t.value.trim();if(v&&v!==CUE3[aid][k])o[k]=v});
-  if(Object.keys(o).length)st.ced[aid]=o;else delete st.ced[aid];save();vstop();$('ash').classList.remove('on');renderAsana()});
+$('astyles').addEventListener('click',e=>{const pk=e.target.closest('[data-pk]'),cp=e.target.closest('[data-cp]');
+  if(pk){const k=+pk.dataset.pk;return vplay([k<5?{f:`voice/c/${aid}-${k}.mp3`,t:CUE3[aid][k]}:{t:$('acus').value.trim()}])}
+  const cus=$('acus').value;
+  if(cp){apick=5;drawAsana();$('acus').value=CUE3[aid][+cp.dataset.cp];$('acus').focus();return}
+  const c=e.target.closest('[data-sel]');if(!c||e.target.tagName==='TEXTAREA'&&apick===5)return;apick=+c.dataset.sel;drawAsana();$('acus').value=cus;if(apick===5)$('acus').focus()});
+$('asave').addEventListener('click',()=>{const v=$('acus').value.trim();if(v)st.ccu[aid]=v;else delete st.ccu[aid];
+  if(apick===5&&!v)return alert('커스텀 큐잉을 적어 주세요');st.asel[aid]=apick;save();vstop();$('ash').classList.remove('on');renderAsana()});
+$('afollow').addEventListener('click',()=>{const v=$('acus').value.trim();if(v)st.ccu[aid]=v;else delete st.ccu[aid];delete st.asel[aid];save();vstop();$('ash').classList.remove('on');renderAsana()});
 $('aclose').addEventListener('click',()=>{vstop();$('ash').classList.remove('on')});
 
 // ---- notes tab ----
@@ -786,7 +801,7 @@ $('bexp').addEventListener('click',()=>{const a=document.createElement('a');a.hr
 $('bimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const o=JSON.parse(await f.text());if(!o||!Array.isArray(o.seqs)||!Array.isArray(o.logs))throw 0;
     if(!confirm(`시퀀스 ${o.seqs.length}개, 기록 ${o.logs.length}개로 바꿀까요? 지금 기록은 덮어써져요.`))return;
-    st=Object.assign({custom:[],members:[],ced:{},set:{vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'}},o);save();renderSeqs();renderLog();alert('불러왔어요.')}
+    st=Object.assign({custom:[],members:[],asel:{},ccu:{},set:{vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'}},o);save();renderSeqs();renderLog();alert('불러왔어요.')}
   catch(x){alert('백업 파일을 읽을 수 없어요.')}});
 
 renderSeqs();
