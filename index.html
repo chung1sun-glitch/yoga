@@ -211,7 +211,8 @@ body.g2 .len{background:#fff;box-shadow:inset 0 0 0 1px #D2D2D7}
 body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
 .stat2{display:grid;grid-template-columns:1fr 1fr;padding:14px 20px}.stat2>div{display:flex;flex-direction:column;gap:2px}.stat2>div+div{border-left:1px solid var(--line);padding-left:18px}
 .stat2 small{font-size:12px;color:var(--mute)}.stat2 b{font-family:var(--serif);font-size:26px}.stat2 b span{font:400 13px/1 -apple-system,"Noto Sans KR",sans-serif;color:var(--mute)}.stat2 .ac{color:var(--clay)}
-.th-h{margin-bottom:4px;word-break:keep-all;text-wrap:balance}.th-s{margin:0 0 14px;color:var(--mute);font-size:15px}
+.th-h span{display:block;font-size:22px;line-height:1.4;margin-top:6px;color:#3A3A3C}
+.th-h{margin-bottom:16px;word-break:keep-all;text-wrap:balance}.th-s{margin:0 0 14px;color:var(--mute);font-size:15px}
 .course .rt{text-align:left;padding:0;display:flex;flex-direction:column;gap:6px}.course .rt h2{font-family:var(--serif);font-size:26px;font-weight:700;margin:0}
 .cont{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;padding:18px 20px}.cont .lb{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}.cont .lb b{color:var(--clay);letter-spacing:.1em}
 .cont h3{font-family:var(--serif);font-size:20px;margin:0;font-weight:700}
@@ -600,15 +601,16 @@ function daySeqs(day,L){const n=Math.floor(Date.parse(day)/864e5),r=rng(n*7+3),w
     return {id:`d${day}-${L}-${t.k}`,name:`${md} 오늘의 수련 · ${lab} ${L}분`,target:L,kind:'self',items:dipItems(it),th:t.k,vk,lab,course:!j}})}
 let tday=dkey(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));
 const WKL=['세투 반다','다누라','우스트라','바퀴 준비'];
-const HEADL={'후굴':'오늘은 가슴을 열어보는 날이에요','전굴':'오늘은 앞으로 접으며 쉬어 가는 날이에요','비틀기':'오늘은 척추를 부드럽게 비틀어 보는 날이에요','고관절':'오늘은 고관절을 천천히 여는 날이에요','균형·코어':'오늘은 중심을 단단히 세우는 날이에요','측굴':'오늘은 옆구리를 길게 늘이는 날이에요','역자세':'오늘은 몸을 거꾸로 세워 보는 날이에요','회복·이완':'오늘은 힘을 빼고 회복하는 날이에요','아침 활력':'오늘은 활기차게 깨어나는 날이에요','저녁 이완':'오늘은 하루를 내려놓는 날이에요'};
+const HEADL={'후굴':'가슴을 여는 동작으로 굳은 등을 풀어보세요','전굴':'앞으로 접는 동작으로 허리와 다리 뒤를 풀어보세요','비틀기':'비트는 동작으로 뻣뻣한 척추를 풀어보세요','고관절':'고관절을 여는 동작으로 골반을 풀어보세요','균형·코어':'중심을 잡는 동작으로 흩어진 마음을 모아보세요','측굴':'옆으로 늘이는 동작으로 답답한 옆구리를 풀어보세요','역자세':'거꾸로 서는 동작으로 무거운 다리를 풀어보세요','회복·이완':'느리고 편안한 동작으로 쌓인 피로를 풀어보세요','아침 활력':'몸을 깨우는 동작으로 굳은 아침 몸을 풀어보세요','저녁 이완':'천천히 내려놓는 동작으로 하루의 긴장을 풀어보세요'};
+const TDESC={'후굴':'부장가·살라바로 등을 데우고 가슴을 천천히 열어요','전굴':'숨을 내쉬며 조금씩 깊이 접고, 접은 채로 오래 머물러요','비틀기':'척추를 길게 세운 뒤 좌우로 고르게 비틀어요','고관절':'받다 코나·말라아사나로 골반 둘레를 차례로 열어요','균형·코어':'한 발 서기와 나바아사나로 몸의 중심을 다져요','측굴':'선 자세와 앉은 자세에서 옆구리를 길게 늘여요','역자세':'어깨서기와 할라아사나로 거꾸로 머물러 봐요. 목은 늘 조심해요','회복·이완':'오래 머무는 쉬운 자세로 숨을 고르게 해요','아침 활력':'태양 경배로 몸을 데우고 선 자세로 힘을 깨워요','저녁 이완':'앞으로 접고 눕는 자세로 천천히 마무리해요'};
 const blkLine=q=>q.items.filter(x=>x.h).map(x=>x.h.replace(/ · \d+분/,'')).join(' · ');
 const COURSE_T=['부장가와 세투 반다','살라바와 다누라','우스트라로 깊게','우르드바 다누라 준비'];
 function renderToday(){if(st.set.mode!=='self'){$('today').innerHTML='';return}
   const L=st.set.tlen,Q=daySeqs(tday,L),[y,m,d]=tday.split('-'),wd='일월화수목금토'[new Date(+y,m-1,+d).getDay()],c=Q[0],r=Q[1],wk=Math.min(4,Math.ceil(+d/7));
   $('today').innerHTML=`<div class="th-date"><button data-td="-1" aria-label="전날">‹</button>${+m}월 ${+d}일 ${wd}요일<button data-td="1" aria-label="다음날">›</button></div>
-  <div class="th-h">${HEADL[r.th]||'오늘의 수련'}</div><p class="th-s">이 시퀀스를 추천할게요.</p>
-  <div class="card course"><div class="lb"><b>오늘의 추천</b><span>${r.items.filter(x=>!x.h).length}동작 · ${L}분</span></div>
-   <button class="rt" data-prev="${r.id}"><h2>${esc(r.lab)}</h2><span class="sub">${blkLine(r)}</span></button>
+  <div class="th-h">오늘은 기분이 어떠세요?<span>${HEADL[r.th]||''}</span></div>
+  <div class="card course"><div class="lb"><b>오늘의 제안</b><span>${r.items.filter(x=>!x.h).length}동작 · ${L}분</span></div>
+   <button class="rt" data-prev="${r.id}"><h2>${esc(r.lab)}</h2><span class="sub">${TDESC[r.th]||blkLine(r)}</span></button>
    <div class="go"><button class="start" data-prev="${r.id}">▶&nbsp; 살펴보고 시작</button><div class="len" role="group" aria-label="길이">${[20,30,45].map(n=>`<button data-tl="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div></div></div>
   <button class="card cont" data-prev="${c.id}"><div class="lb"><b>이어서 · 이달의 과정</b><span>${c.th} ${wk}주차 ›</span></div>
    <h3>${c.th==='후굴'?COURSE_T[wk-1]:esc(c.lab)}</h3>
