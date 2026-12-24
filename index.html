@@ -251,6 +251,7 @@ textarea{resize:vertical;min-height:60px}
 
 <div class="sheet" id="cuesh"><div>
   <div class="row"><h2 class="grow" style="margin-top:4px" id="cpose"></h2><button class="btn ghost sm" id="cclose">닫기</button></div>
+  <div class="sub" id="cmemo" style="margin-bottom:6px"></div>
   <textarea id="ctext" rows="3" placeholder="큐잉 문장을 적거나 아래에서 골라 주세요"></textarea>
   <div class="row" style="margin:8px 0 4px"><button class="btn ghost grow" id="cfollow">설정 따르기</button><button class="btn grow" id="capply">저장</button></div>
   <h2 style="font-size:15px;margin:14px 0 6px">큐잉 고르기 <small class="sub">누르면 위 칸에 들어가요</small></h2>
@@ -351,7 +352,10 @@ const LIB=[
  ['bala','발라 아사나','rest','발라,아기 자세,차일드'],['suptadanda','숩다 단다 아사나','rest','숩다 단다'],
  ['sava','사바 아사나','rest','사바아사나,사바사나,사바,송장 자세']
 ].map(([id,k,c,al])=>({id,k,c,al:al.split(',')}));
+// 요가 디피카(Light on Yoga) names; the old name stays an alias. dp:false = not in the book, name kept
+`vajra 바즈라아사나 0|sukha 수카아사나 0|danda 단다아사나|parvata 파르바타아사나|table 알다 차투랑가 0|marjari 마르자리아사나 0|adho 아도 무카 스바나아사나|suryaA 수리야 나마스카라 A 0|suryaB 수리야 나마스카라 B 0|tada 타다아사나|uttana 웃타나아사나|padahasta 파다하스타아사나|prasarita 프라사리타 파도타나아사나|parsvottana 파르스보타나아사나|utkata 웃카타아사나|trikona 웃티타 트리코나아사나|parsvakona 웃티타 파르스바코나아사나|vira1 비라바드라아사나 1|vira2 비라바드라아사나 2|vira3 비라바드라아사나 3|anjaneya 안자네야아사나 0|vrksa 브륵샤아사나|garuda 가루다아사나|ardhachandra 아르다 찬드라아사나|baka 바카아사나|malasana 말라아사나|plank 차투랑가 0|chaturdanda 차투랑가 단다아사나|nava 파리푸르나 나바아사나|makara 마카라아사나|bhujanga 부장가아사나|salabha 살라바아사나|setu 세투 반다 사르방가아사나|dhanura 다누라아사나|ustra 우스트라아사나|urdhvadhanura 우르드바 다누라아사나|matsya 마츠야아사나|bharadvaja 바라드바자아사나|ardhamatsy 아르다 마첸드라아사나|suptamatsy 자타라 파리바르타나아사나|parivjanu 파리브르타 자누 시르사아사나|janu 자누 시르사아사나|paschi 파스치모타나아사나|upavistha 우파비스타 코나아사나|suptapaschi 우르드바 무카 파스치모타나아사나|baddha 받다 코나아사나|ardhapadma 아르다 파드마아사나 0|manduki 만두키아사나 0|gomukha 고무카아사나|kapota 에카 파다 라자카포타아사나|hala 할라아사나|karna 카르나피다아사나|sarvanga 살람바 사르방가아사나|pavana 파반묵타아사나 0|ananda 아난다 발라아사나 0|bala 발라아사나 0|suptadanda 숩다 단다아사나 0|sava 사바아사나`.split('|').forEach(r=>{const m=r.match(/^(\w+) (.+?)( 0)?$/),p=LIB.find(x=>x.id===m[1]);p.al.push(p.k);p.k=m[2];p.dp=!m[3]});
 const PI=Object.fromEntries(LIB.map(p=>[p.id,p]));
+console.assert(LIB.every(p=>'dp' in p),'every pose has a 디피카 name');
 const norm=s=>String(s).replace(/\(.*?\)/g,'').replace(/\s|아사나|자세|-/g,'').toLowerCase();
 // every spelling -> pose id; the longest spelling found in a name wins ("차투랑가 단다" over "단다")
 const SPELL=LIB.flatMap(p=>[p.k,...p.al].map(a=>[norm(a),p.id])).filter(([a])=>a.length>1).sort((x,y)=>y[0].length-x[0].length);
@@ -383,7 +387,11 @@ const EX=`[센터링 · 8분] 수카 아사나(호흡 관찰 3분) – 바즈라
 [전굴 · 12분] 단다 아사나 – 자누시르사 아사나 좌우 – 파스치모타나 아사나(등 펴기, 등 말기, 완전히 숙이기) – 받다코나 아사나 – 우파비스타 코나 아사나
 [비틀기 · 4분] 알다 마첸드라 아사나 좌우 – 숩다 마첸드라 아사나 좌우
 [마무리 · 8분] 아난다 발라 아사나 – 사바 아사나 6분 – 수카 아사나(인사)`;
-const mkSeq=(id,name,text,target=70,kind='class')=>({id,name,target,kind,items:parseText(text)});
+const SPRE=SPELL.map(([a,id])=>[new RegExp([...a].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s*')+'(?:\\s*아사나)?','g'),id]);
+function dipName(n){let t=n;const hit=[];SPRE.forEach(([re,id])=>{t=t.replace(re,()=>{hit.push(id);return '\u0000'+(hit.length-1)+'\u0000'})});return t.replace(/\u0000(\d+)\u0000/g,(_,k)=>PI[hit[+k]].k)}
+const dipItems=items=>items.map(x=>{if(x.h!==undefined)return x;const d=dipName(x.n);return d===x.n?x:norm(d)===norm(x.n)?{...x,n:d}:{...x,n:d,orig:x.orig||x.n}});
+console.assert(dipName('바즈라 + 파르바타')==='바즈라아사나 + 파르바타아사나'&&dipName('욷타나 아사나1단계')==='웃타나아사나1단계'&&dipName('알다 차투랑가')==='알다 차투랑가'&&dipName('숩다 마첸드라 아사나')==='자타라 파리바르타나아사나'&&dipName('차투랑가 단다')==='차투랑가 단다아사나','dipName');
+const mkSeq=(id,name,text,target=70,kind='class')=>({id,name,target,kind,items:dipItems(parseText(text))});
 const EXSELF=`[호흡 · 3분] 수카 아사나(코로 길게 들이쉬고 내쉬기) 2분
 [풀기 · 6분] 마르자리 아사나 1분 – 아도무카 스바나 1분 – 안자네야 아사나 좌우 45초 – 발라 아사나 1분
 [전굴 · 4분] 단다 아사나 30초 – 파스치모타나 아사나 2분 – 숩다 마첸드라 아사나 좌우 30초
@@ -392,10 +400,11 @@ const C1230="[준비] 바즈라 + 파르바타 - 알다 차투랑가 – 아도�
 
 // ---- state ----
 const LS='yoga-v2';
-let st={seqs:[mkSeq('c1230','12월 30일 첫 수업',C1230),mkSeq('ex1','예시 · 하타 70분 (전굴 중심)',EX),mkSeq('ex2','아침 15분 개인 수련',EXSELF,15,'self')],custom:[],logs:[],set:{voice:false,bell:true,custom:[5,0,5,0]}};
+let st={seqs:[(q=>(q.items.forEach(x=>{if(x.cue){x.memo=x.cue;x.cue=''}}),q))(mkSeq('c1230','12월 30일 첫 수업',C1230)),mkSeq('ex1','예시 · 하타 70분 (전굴 중심)',EX),mkSeq('ex2','아침 15분 개인 수련',EXSELF,15,'self')],custom:[],logs:[],set:{voice:false,bell:true,custom:[5,0,5,0]}};
 try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&Array.isArray(o.seqs))st=Object.assign(st,o)}catch(e){}
 st.set=Object.assign({cstyle:3,vself:true,vclass:false,bell:true,custom:[5,0,5,0],mode:'class'},st.set||{});st.logs=st.logs||[];st.custom=st.custom||[];st.members=st.members||[];st.asel=st.asel||{};st.ccu=st.ccu||{};
 if(st.ced){for(const id in st.ced){const v=Object.values(st.ced[id])[0];if(v&&!st.ccu[id]){st.ccu[id]=v;st.asel[id]=5}}delete st.ced}
+if(!st.dip){st.seqs.forEach(q=>{q.items=dipItems(q.items);if(q.id==='c1230')q.items.forEach(x=>{if(x.cue){x.memo=x.cue;x.cue=''}})});st.dip=1}
 const C1230MIN=[6,3,6,3,4,3,2,6,2,2,4,4,2,3,3,5,2,10]; // sums to 70
 st.seqs.forEach(q=>{const hs=q.items.filter(x=>x.h!==undefined);if(q.id==='c1230'&&hs.length===C1230MIN.length&&hs.every(x=>!x.min))hs.forEach((x,k)=>x.min=C1230MIN[k])});
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){alert('저장 공간이 부족해요. 백업을 내보내 주세요.')}};
@@ -440,7 +449,7 @@ function renderEdit(){const P=plan(eq),tg=(eq.target||70)*60,d=Math.round((tg-P.
   $('eitems').innerHTML=eq.items.map((x,i)=>x.h!==undefined?
    `<li class="it hd${i===openIdx?' open':''}" data-i="${i}"><div class="top" data-tg><span class="nm"><b>${esc(x.h)}</b></span>${x.min?`<span class="chip">${x.min}분</span>`:''}</div>
     <div class="ed"><input type="text" data-f="h" value="${esc(x.h)}" placeholder="블록 이름"><label class="f">계획<input type="number" min="0" max="90" value="${x.min||''}" data-f="min">분</label><span class="grow"></span>${mv()}</div></li>`:
-   `<li class="it${canon(x.n)?'':' tr'}" data-i="${i}"><div class="top" data-m="cue"><span class="nm"><b>${esc(x.n)}</b><small>${esc(cueOf(x))||'큐잉 보기 ›'}</small></span>${x.lr?'<span class="chip lr">좌우</span>':''}<span class="cueb">✨</span></div></li>`).join('')||'<li class="empty">동작이나 블록을 추가해 주세요</li>';
+   `<li class="it${canon(x.n)?'':' tr'}" data-i="${i}"><div class="top" data-m="cue"><span class="nm"><b>${esc(x.n)}</b>${x.orig?` <span class="chip dim">원래 ${esc(x.orig)}</span>`:''}${canon(x.n)&&!PI[canon(x.n)].dp?' <span class="chip dim">디피카 외</span>':''}${x.memo?`<small>📝 ${esc(x.memo)}</small>`:''}<small>${esc(cueOf(x))||'큐잉 보기 ›'}</small></span>${x.lr?'<span class="chip lr">좌우</span>':''}<span class="cueb">✨</span></div></li>`).join('')||'<li class="empty">동작이나 블록을 추가해 주세요</li>';
   renderAdvice()}
 const mv=()=>'<button class="btn ghost sm" data-m="-1">↑</button><button class="btn ghost sm" data-m="1">↓</button><button class="btn ghost sm" data-m="x" style="color:#a44">삭제</button>';
 $('eitems').addEventListener('click',e=>{const li=e.target.closest('.it');if(!li||!li.dataset.i)return;const i=+li.dataset.i;
@@ -523,7 +532,7 @@ function openTxt(mode){txtMode=mode;$('ttitle').textContent=mode==='new'?'🎤 �
 $('newtext').addEventListener('click',()=>openTxt('new'));
 $('etext').addEventListener('click',()=>openTxt('add'));
 $('tclose').addEventListener('click',()=>{if(rec)rec.stop();$('txt').classList.remove('on')});
-$('tgo').addEventListener('click',()=>{if(rec)rec.stop();const items=parseText($('ttext').value);if(!items.length){$('tmsg').textContent='알아들은 동작이 없어요.';return}
+$('tgo').addEventListener('click',()=>{if(rec)rec.stop();const items=dipItems(parseText($('ttext').value));if(!items.length){$('tmsg').textContent='알아들은 동작이 없어요.';return}
   if(txtMode==='new'){const q=newSeq($('tname').value.trim()||`${fmtD(key(new Date()))} ${st.set.mode==='self'?'수련':'수업'}`,items);$('txt').classList.remove('on');openEdit(q.id)}
   else{eq.items.push(...items);save();$('txt').classList.remove('on');renderEdit()}});
 $('tmic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -641,7 +650,7 @@ const CUES=[
  [['시선'],['눈길','바라보는 곳']]
 ];
 let cueIdx=-1;
-function openCue(i){cueIdx=i;const x=eq.items[i];$('cpose').textContent=x.n;$('cname').value=x.n;$('ctext').value=x.cue;renderCue();
+function openCue(i){cueIdx=i;const x=eq.items[i];$('cpose').textContent=x.n;$('cmemo').textContent=(x.orig?'원래 이름: '+x.orig+'  ':'')+(x.memo?'📝 수업 메모: '+x.memo:'');$('cname').value=x.n;$('ctext').value=x.cue;renderCue();
   const pid=canon(x.n),ks=pid?[...CORDER,...(st.ccu[pid]?[5]:[])]:[];$('cbase').innerHTML=pid?ks.map(k=>{const t=libCue(pid,k);return `<button class="nc" data-t="${esc(t)}"><small>${CSTY[k]}${k===selOf(pid)?' · 아사나 설정':''} <span class="pv" data-pv="${k<5?`voice/c/${pid}-${k}.mp3`:''}">▶ 듣기</span></small><span class="tx">${esc(t)}</span></button>`}).join(''):'<div class="sub">이 이름은 아사나 목록에 없어 기본 큐잉이 없어요</div>';
   $('ctext').placeholder=pid?'비워 두면 아사나 설정('+CSTY[selOf(pid)]+')을 따라요':'큐잉 문장을 적어 주세요';
   const e=cueBook()[pkey(x.n)],L=e?Object.values(e.c).filter(c=>c.t!==x.cue):[];
@@ -677,7 +686,7 @@ function vnext(){const it=vq.shift();if(!it)return;let done=false;const fb=()=>{
   if(!it.f)return fb();VA.onended=()=>{done=true;vnext()};VA.onerror=fb;VA.src=it.f;const pr=VA.play();if(pr)pr.catch(fb)}
 function speakStep(s,newBlock){const id=canon(s.n),k=id&&CUE3[id]?CUE3[id].indexOf(s.cue):-1,L=[];
   if(newBlock&&s.h)L.push({t:s.h.replace(/\s*·?\s*\d+\s*분\s*$/,'')});
-  L.push({f:id?`voice/n/${id}.mp3`:'',t:s.n});
+  L.push({f:id&&norm(s.n)===norm(PI[id].k)?`voice/n/${id}.mp3`:'',t:s.n});
   if(s.side)L.push({f:`voice/p/${s.side==='오른쪽'?'right':'left'}.mp3`,t:s.side});
   if(s.cue)L.push({f:k>=0?`voice/c/${id}-${k}.mp3`:'',t:s.cue});
   vplay(L)}
@@ -687,11 +696,11 @@ async function wake(on){try{if(on&&'wakeLock' in navigator&&document.visibilityS
 // ---- class player: tap to advance; poses with a time count down and move on by themselves ----
 let P=null;
 function steps(q){let h='',hi=-1,min=0;const S=[];q.items.forEach(x=>{if(x.h!==undefined){h=x.h;hi++;min=x.min||0;return}
-  const b={n:x.n,cue:cueOf(x),sec:x.sec||0,h,hi,min};if(x.lr)S.push({...b,side:'오른쪽'},{...b,side:'왼쪽'});else S.push({...b,side:''})});return S}
+  const b={n:x.n,cue:cueOf(x),memo:x.memo||'',sec:x.sec||0,h,hi,min};if(x.lr)S.push({...b,side:'오른쪽'},{...b,side:'왼쪽'});else S.push({...b,side:''})});return S}
 function startSeq(q){ac();const S=steps(q);if(!S.length)return;P={q,S,i:-1,t0:Date.now(),bt0:Date.now(),endAt:0,tm:0,acc:{},last:Date.now()};$('player').classList.add('on');wake(true);go(0);tick()}
-function go(i){const prev=P.S[P.i],now0=Date.now();if(prev)P.acc[prev.hi]=(P.acc[prev.hi]||0)+now0-P.last;P.last=now0;P.i=i;const s=P.S[i];if(!prev||prev.hi!==s.hi){P.bt0=Date.now();if(prev)bell()}
+function go(i){const prev=P.S[P.i],now0=Date.now();if(prev)P.acc[prev.hi]=(P.acc[prev.hi]||0)+now0-P.last;P.last=now0;P.i=i;const s=P.S[i];if(!prev||prev.hi!==s.hi){P.bt0=Date.now();if(prev&&kindOf(P.q)==='class')bell()}
   P.endAt=s.sec?Date.now()+s.sec*1000:0;P.pt0=Date.now();
-  $('pname').textContent=s.n;$('pside').textContent=s.side;$('pcue').textContent=s.cue;$('ptap').style.visibility=s.sec?'hidden':'visible';$('parc').classList.toggle('free',!s.sec);
+  $('pname').textContent=s.n;$('pside').textContent=s.side;$('pcue').textContent=s.cue+(s.memo?(s.cue?'\n':'')+'📝 '+s.memo:'');$('ptap').style.visibility=s.sec?'hidden':'visible';$('parc').classList.toggle('free',!s.sec);
   $('psec').textContent=s.h?`[${s.h}]`:'';
   const n=P.S[i+1];$('pnname').textContent=n?n.n:'수업 끝 🙏';$('pnside').textContent=n?n.side:'';$('pncue').textContent=n?n.cue:'';
   $('pnblock').textContent=n&&n.hi!==s.hi&&n.h?`[${n.h}] 시작`:'';
@@ -762,7 +771,7 @@ const badge=id=>id in st.asel?`<span class="chip${st.asel[id]===5?' lr':''}">${C
 function renderAsana(){$('astyle').innerHTML=CORDER.map(k=>`<button data-k="${k}" class="${k===st.set.cstyle?'on':''}">${CSTY[k]}</button>`).join('');
   const n=Object.keys(st.asel).length;$('aall').style.display=n?'inline-flex':'none';$('aall').textContent=`개별 선택 ${n}개 모두 지우고 일괄 적용`;
   const q=norm($('aq').value),L=LIB.filter(p=>!q||[p.k,...p.al].some(a=>norm(a).includes(q)));
-  $('alist').innerHTML=Object.keys(CATN).map(c=>{const g=L.filter(p=>p.c===c);return g.length?`<h2 style="font-size:15px;color:var(--mute);margin:16px 0 6px">${CATN[c]}</h2><div class="card" style="padding:2px 14px">${g.map(p=>`<button class="arow" data-a="${p.id}"><b>${esc(p.k)}</b> ${badge(p.id)}<small>${esc(asanaCue(p.id))}</small></button>`).join('')}</div>`:''}).join('')||'<div class="empty">찾는 아사나가 없어요</div>'}
+  $('alist').innerHTML=Object.keys(CATN).map(c=>{const g=L.filter(p=>p.c===c);return g.length?`<h2 style="font-size:15px;color:var(--mute);margin:16px 0 6px">${CATN[c]}</h2><div class="card" style="padding:2px 14px">${g.map(p=>`<button class="arow" data-a="${p.id}"><b>${esc(p.k)}</b> ${badge(p.id)}${p.dp?'':' <span class="chip dim">디피카 외</span>'}<small>${esc(asanaCue(p.id))}</small></button>`).join('')}</div>`:''}).join('')||'<div class="empty">찾는 아사나가 없어요</div>'}
 $('astyle').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.set.cstyle=+b.dataset.k;save();renderAsana()});
 $('aall').addEventListener('click',()=>{if(!confirm(`아사나별로 고른 스타일을 모두 지우고 "${CSTY[st.set.cstyle]}"으로 맞출까요? 커스텀으로 쓴 문장은 지워지지 않고 남아 있어요.`))return;st.asel={};save();renderAsana()});
 $('aq').addEventListener('input',renderAsana);
