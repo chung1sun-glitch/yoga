@@ -220,7 +220,7 @@ body.g2 .len button.on{background:#E8E8ED;box-shadow:none}
 #pvlist{display:flex;flex-direction:column;font-size:15px;line-height:1.5;margin-top:6px}#pvlist b{margin-top:12px;color:var(--clay);font-size:14px}#pvlist span{padding:3px 0}#pvlist small{color:var(--mute)}
 #pready{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}#pready.on{display:flex}
 #rdyn{font-family:var(--serif);font-size:120px;line-height:1;font-weight:700;margin:12px 0 8px;font-variant-numeric:tabular-nums}
-.others{padding:4px 20px}.others>p{margin:12px 0 2px;font-size:12px;letter-spacing:.1em;color:var(--mute)}
+.others{padding:0;margin-top:6px;border-top:1px solid var(--line)}.sec{font-size:15px;margin:22px 4px 8px}.sec span{font-weight:400;color:var(--mute);font-size:13px}.others>p{margin:12px 0 2px;font-size:12px;letter-spacing:.1em;color:var(--mute)}
 .others details{border-bottom:1px solid var(--line)}.others details:last-child{border-bottom:0}
 .others summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;cursor:pointer}.others summary::-webkit-details-marker{display:none}
 .others summary b{font-family:var(--serif);font-size:19px;font-weight:400}.others summary small{color:var(--mute);font-size:13px}
@@ -685,13 +685,14 @@ function renderToday(){if(st.set.mode!=='self'){$('today').innerHTML='';return}
   <div class="th-h">오늘은 기분이 어떠세요?<span>${HEADL[r.th]||''}</span></div>
   <div class="card course"><div class="lb"><b>오늘의 제안 · ${TMOOD[r.th]}</b><span>${r.items.filter(x=>!x.h).length}동작 · ${L}분</span></div>
    <button class="rt" data-prev="${r.id}"><h2>${esc(r.lab)}</h2><span class="sub">${TDESC[r.th]||blkLine(r)}</span></button>
-   <div class="go"><button class="start" data-prev="${r.id}">▶&nbsp; 살펴보고 시작</button><div class="len" role="group" aria-label="길이">${[20,30,45].map(n=>`<button data-tl="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div></div></div>
-  <div class="card cont"><button class="ct" data-prev="${c.id}"><div class="lb"><b>이달의 과정 · 후굴${cr.round>1?` ${cr.round}회차`:''}</b><span>${wk}단계 ›</span></div>
+   <div class="go"><button class="start" data-prev="${r.id}">▶&nbsp; 살펴보고 시작</button><div class="len" role="group" aria-label="길이">${[20,30,45].map(n=>`<button data-tl="${n}" class="${n===L?'on':''}">${n}</button>`).join('')}</div></div>
+   <div class="others"><p>다른 후보</p>${Q.slice(2).map(q=>`<button class="orow" data-prev="${q.id}"><b>${esc(q.lab)}</b><small>${TMOOD[q.th]} · ${L}분 ›</small></button>`).join('')}</div></div>
+  <h2 class="sec">이달의 과정 <span>· 매일이 아니어도 괜찮아요</span></h2>
+  <div class="card cont"><button class="ct" data-prev="${c.id}"><div class="lb"><b>후굴${cr.round>1?` · ${cr.round}회차`:''}</b><span>${wk}단계 / 4 ›</span></div>
    <h3>${COURSE_T[wk-1]}</h3>
    <div class="wk" role="img" aria-label="후굴 과정 4단계 중 ${wk}단계">${WKL.map((t,i)=>`<div class="${i===wk-1?'on':''}${i<wk-1?' dn':''}"><i></i>${t}</div>`).join('')}</div></button>
    <p class="sub" style="margin:2px 0 0">${cr.cnt?`이 단계를 ${cr.cnt}번 했어요. 몸이 준비됐다고 느껴지면 나아가세요.`:'충분히 머물다가, 준비됐다고 느껴지면 나아가세요.'}</p>
-   <div class="row"><button class="btn ghost grow" data-prev="${c.id}">한 번 더 머물기</button><button class="btn grow" id="cnext">${wk<4?'다음 단계로 ›':'과정 마치기'}</button></div></div>
-  <div class="card others"><p>다른 후보</p>${Q.slice(2).map(q=>`<button class="orow" data-prev="${q.id}"><b>${esc(q.lab)}</b><small>${TMOOD[q.th]} · ${L}분 ›</small></button>`).join('')}</div>
+   <div class="row"><button class="btn ghost grow" data-prev="${c.id}">한 번 더 머물기</button><button class="btn ghost grow" id="cnext">${wk<4?'다음 단계로 ›':'과정 마치기'}</button></div></div>
   <h2 style="font-size:15px;color:var(--mute);margin:18px 0 6px">내 개인 수련 · 지난 7일</h2>`}
 // preview sheet: see the whole sequence, set length and voice, then start
 let pvId='';
