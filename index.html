@@ -542,9 +542,15 @@ const lastUse=q=>st.logs.filter(l=>l.seqId===q.id).sort((a,b)=>b.d.localeCompare
 
 // ---- list ----
 const kindOf=q=>q.kind||'class';
+// personal list shows only sequences made or practised in the last 7 days; older ones stay one tap away
+let showOld=false;
+function seqDay(q){const l=lastUse(q),m=/^d(\d{4}-\d\d-\d\d)/.exec(q.id),t=/^s(\d{12,})$/.exec(q.id);return [l&&l.d,m&&m[1],t&&key(new Date(+t[1]))].filter(Boolean).sort().pop()||''}
 function renderSeqs(){const M=st.set.mode;renderToday();$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===M));
-  $('seqlist').innerHTML=st.seqs.filter(q=>kindOf(q)===M).map(q=>{const l=lastUse(q),n=q.items.filter(x=>!x.h).length,b=q.items.filter(x=>x.h).length;
-  return `<div class="card seq"><div class="grow" data-open="${q.id}" style="cursor:pointer"><h3>${esc(q.name)}</h3><div class="sub">${b?b+'블록 · ':''}${n}동작 · 약 ${Math.round(plan(q).sec/60)}분${l?` · 마지막 ${fmtD(l.d)} ${KIND[l.kind]||''}`:''}</div></div><button class="play" data-play="${q.id}" aria-label="${esc(q.name)} 시작">▶</button></div>`}).join('')||`<div class="empty">${M==='class'?'수업용':'개인 수련'} 시퀀스가 없어요</div>`}
+  const all=st.seqs.filter(q=>kindOf(q)===M),cut=new Date();cut.setDate(cut.getDate()-6);const k7=key(cut);
+  const vis=M==='self'&&!showOld?all.filter(q=>seqDay(q)>=k7):all,old=all.length-vis.length;
+  $('seqlist').innerHTML=(vis.map(q=>{const l=lastUse(q),n=q.items.filter(x=>!x.h).length,b=q.items.filter(x=>x.h).length;
+  return `<div class="card seq"><div class="grow" data-open="${q.id}" style="cursor:pointer"><h3>${esc(q.name)}</h3><div class="sub">${b?b+'블록 · ':''}${n}동작 · 약 ${Math.round(plan(q).sec/60)}분${l?` · 마지막 ${fmtD(l.d)} ${KIND[l.kind]||''}`:''}</div></div><button class="play" data-play="${q.id}" aria-label="${esc(q.name)} 시작">▶</button></div>`}).join('')||`<div class="empty">${M==='class'?'수업용':'개인 수련'} 시퀀스가 ${old?'지난 7일 동안 ':''}없어요</div>`)+(M==='self'&&(old||showOld)?`<button class="btn ghost" id="oldt" style="width:100%">${showOld?'지난 7일만 보기':`이전 시퀀스 ${old}개 더 보기`}</button>`:'')}
+$('seqlist').addEventListener('click',e=>{if(e.target.closest('#oldt')){showOld=!showOld;renderSeqs()}});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.set.mode=b.dataset.k;save();renderSeqs()});
 const newSeq=(name,items=[])=>{const self=st.set.mode==='self',q={id:'s'+Date.now(),name,target:self?20:70,kind:st.set.mode,items};st.seqs.unshift(q);save();return q};
 $('seqlist').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),p=e.target.closest('[data-play]');if(p)return startSeq(st.seqs.find(q=>q.id===p.dataset.play));if(o)openEdit(o.dataset.open)});
@@ -616,7 +622,7 @@ function renderToday(){if(st.set.mode!=='self'){$('today').innerHTML='';return}
    <h3>${c.th==='후굴'?COURSE_T[wk-1]:esc(c.lab)}</h3>
    <div class="wk" role="img" aria-label="${c.th} 과정 4주 중 ${wk}주차">${WKL.map((t,i)=>`<div class="${i===wk-1?'on':''}"><i></i>${t}</div>`).join('')}</div></button>
   <div class="card others"><p>다른 후보</p>${Q.slice(2).map(q=>`<button class="orow" data-prev="${q.id}"><b>${esc(q.lab)}</b><small>${L}분 ›</small></button>`).join('')}</div>
-  <h2 style="font-size:15px;color:var(--mute);margin:18px 0 6px">내 개인 수련</h2>`}
+  <h2 style="font-size:15px;color:var(--mute);margin:18px 0 6px">내 개인 수련 · 지난 7일</h2>`}
 // preview sheet: see the whole sequence, set length and voice, then start
 let pvId='';
 function pvSeq(){return st.seqs.find(s=>s.id===pvId)||daySeqs(tday,st.set.tlen).find(s=>s.id===pvId)}
